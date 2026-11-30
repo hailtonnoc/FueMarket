@@ -889,3 +889,8 @@
     }
 }
 
+
+/* Mantém o espaço do preço nos cards sem exibir o valor */
+.pacote-preco-oculto {
+    visibility: hidden;
+}
