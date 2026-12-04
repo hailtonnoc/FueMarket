@@ -1596,13 +1596,30 @@ footer a:hover {
     }
 
 
-    /* Footer — texto curvo oculto no mobile, fallback linear visível */
-    .footer-circle-svg {
-        display: none;
+    /* Footer — o mesmo arco do desktop, em escala da tela */
+    .footer-arc-section {
+        --fw: min(500px, 86vw);
+        min-height: calc(var(--fw) * .7);
+        padding-top: 0;
     }
 
+    .footer-arc-section .footer-logo {
+        position: absolute;
+        top: calc(var(--fw) * .54);
+        left: 50%;
+        transform: translate(-50%, -50%);
+        height: calc(var(--fw) * .3);
+    }
+
+    .footer-circle-svg {
+        width: var(--fw);
+        height: calc(var(--fw) * 1.08);
+        bottom: calc(var(--fw) * -.432);
+    }
+
+
     .footer-services-mobile {
-        display: flex;
+        display: none;
         flex-wrap: wrap;
         justify-content: center;
         gap: 6px 18px;
@@ -1830,6 +1847,23 @@ footer a:hover {
     #banner-hero .seo-tagline { font-size: 1.55rem; }
 
     #banner-hero .bh-smile { --l: auto; --t: auto; --w: 64px; right: 5%; top: 190px; }
+
+    /* arte aberta em três faixas; os textos ficam nos vãos (posições calculadas no script) */
+    #banner-hero.bh-split .bh-art { background: none; }
+    #banner-hero .bh-slice {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        background: url('elementos/img/banner/pincel.svg') no-repeat;
+        pointer-events: none;
+    }
+    #banner-hero.bh-split .bh-lead,
+    #banner-hero.bh-split .seo-tagline {
+        position: absolute;
+        left: 7%;
+        margin: 0;
+        z-index: 2;
+    }
 
     .wpp-float {
         left: 12px;

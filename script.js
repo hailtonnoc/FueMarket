@@ -45,6 +45,71 @@ document.addEventListener('DOMContentLoaded', () => {
         const state = { icons: icons.length, entered: 0, running: false, frames: 0 };
         window.__bannerHero = state; // estado mínimo para teste automático
 
+        // --- Celular: a arte se abre em duas faixas e os textos entram no vão ---
+        // Corte entre a fileira do megafone e a do notebook. O texto preto fica em cima
+        // do laranja, os dois no branco. Cada faixa mostra o seu trecho do giz e os
+        // ícones de baixo descem junto.
+        const mq = window.matchMedia('(max-width: 768px)');
+        const lead = banner.querySelector('.bh-lead');
+        const tagline = banner.querySelector('.seo-tagline');
+        const smile = banner.querySelector('.bh-smile');
+        const CUT = 63.5;                   // % da altura da arte
+        const GAP_PAD = 22;                 // respiro acima e abaixo dos textos (px)
+        const TEXT_GAP = 14;                // entre o texto preto e o laranja (px)
+        const FADE_ABOVE = 16, FADE_BELOW = 26; // giz desbotando antes e depois do vão (px)
+        let slices = null;
+        function layoutArt() {
+            const artIcons = art.querySelectorAll('.bh-icon');
+            if (!mq.matches) {
+                banner.classList.remove('bh-split');
+                art.style.height = '';
+                artIcons.forEach(el => { el.style.top = ''; });
+                [lead, tagline, smile].forEach(el => { el.style.top = ''; el.style.width = ''; });
+                if (slices) { slices.forEach(d => d.remove()); slices = null; }
+                return;
+            }
+            banner.classList.add('bh-split');
+            const h0 = art.clientWidth * 1890 / 1360;
+            const tw = banner.clientWidth * 0.86;
+            lead.style.width = tagline.style.width = tw + 'px';
+            const gap = GAP_PAD * 2 + lead.offsetHeight + TEXT_GAP + tagline.offsetHeight;
+            const cut = CUT / 100 * h0;
+            artIcons.forEach(el => {
+                const t = parseFloat(el.style.getPropertyValue('--t')) / 100 * h0;
+                el.style.top = (t + (t + el.offsetHeight / 2 < cut ? 0 : gap)) + 'px';
+            });
+            art.style.height = (h0 + gap) + 'px';
+            if (!slices) slices = [0, 1].map(i => {
+                const d = document.createElement('div');
+                d.className = 'bh-slice';
+                art.prepend(d);
+                return d;
+            });
+            // [início no giz, fim no giz, deslocamento, desbote em cima, desbote embaixo]
+            [[0, cut, 0, 0, FADE_ABOVE], [cut, h0, gap, FADE_BELOW, 0]].forEach(([a, b, o, ft, fb], i) => {
+                const d = slices[i].style;
+                d.top = (a + o) + 'px';
+                d.height = (b - a) + 'px';
+                d.backgroundSize = `100% ${h0}px`;
+                d.backgroundPosition = `0 ${-a}px`;
+                d.webkitMaskImage = d.maskImage =
+                    `linear-gradient(transparent, #000 ${ft}px, #000 calc(100% - ${fb}px), transparent)`;
+            });
+            const top = art.offsetTop + cut + GAP_PAD;
+            lead.style.top = top + 'px';
+            tagline.style.top = (top + lead.offsetHeight + TEXT_GAP) + 'px';
+            smile.style.top = (art.offsetTop + h0 * 0.47) + 'px';
+        }
+        layoutArt();
+        let layoutQueued = false;
+        const queueLayout = () => {
+            if (layoutQueued) return;
+            layoutQueued = true;
+            requestAnimationFrame(() => { layoutQueued = false; layoutArt(); });
+        };
+        window.addEventListener('resize', queueLayout);
+        if (document.fonts) document.fonts.ready.then(queueLayout);
+
         const EDGE = 0.36; // borda do giz, em fração da largura da área de arte
         const params = icons.map((el) => {
             const inArt = art.contains(el);
@@ -105,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Em voo ele vira um elemento da página (fora do banner) para poder sair dele
         // e passar sobre o cabeçalho. O bico segue a direção do movimento, mas o corpo
         // fica sempre inclinado para a direita (o desenho aponta para -34°).
-        // No celular não há corredor livre: ele só flutua no lugar.
+        // No celular a rota é curta: decola, dá as voltas no planeta e renasce do giz.
         const rocketEl = banner.querySelector('.bh-foguete');
         const pill = document.querySelector('#suaPersonalidade .qstFraco');
         const ROCKET_NOSE = -34;
@@ -114,16 +179,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // medidas lidas só quando o tamanho muda: ler layout a cada quadro, depois de
         // escrever estilos, força o navegador a recalcular a página inteira
-        const size = { bw: 0, rw: 0, rh: 0, fly: false };
+        const size = { bw: 0, v: 0, rw: 0, rh: 0 };
         const measure = () => {
             size.bw = banner.clientWidth;
+            size.v = Math.max(size.bw, 700);                             // no celular não fica lento demais
             size.rw = rocketEl.offsetWidth;
             size.rh = rocketEl.offsetHeight;
-            size.fly = getComputedStyle(art).overflow !== 'hidden';
         };
         measure();
         new ResizeObserver(measure).observe(banner);
-        const canFly = () => size.fly;
         const docRect = (el) => {
             const r = el.getBoundingClientRect();
             return { l: r.left + scrollX, t: r.top + scrollY, r: r.right + scrollX, b: r.bottom + scrollY, w: r.width, h: r.height };
@@ -171,9 +235,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const tl = rg.getBoundingClientRect().left + scrollX;
             const tb = docRect(title).b;
             const topY = Math.min(b.t - 140, scrollY - h * 1.2);        // acima da tela
+            const mobile = mq.matches;
 
             // decolagem: diagonal do ninho até sumir pelo topo, antes do começo da linha cinza
-            const k = (tl - w * 0.62 - hx) / (hy - tb);
+            const k = mobile ? 0.75 : (tl - w * 0.62 - hx) / (hy - tb);
             const launch = [{ x: hx, y: hy }, { x: hx + k * (hy - topY), y: topY }];
 
             // duas voltas no equador do planetinha: uma elipse inclinada em volta do centro
@@ -193,6 +258,16 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const planet = { x: pcx, y: pcy, R, vx, vy };
 
+            // renasce dos rabiscos: surge pequeno no giz da esquerda e cresce até o ninho
+            const emerge = [{ x: b.l - w * 0.3, y: hy + h * 0.75 }, { x: b.l + b.w * 0.12, y: hy + h * 0.35 }, { x: hx, y: hy }];
+            const legEmerge = { path: buildPath(emerge), speed: 0.12, s0: 0.3, s1: 1, emerge: true, pause: 0 };
+            const legLaunch = { path: buildPath(launch), speed: 0.16, s0: 1, s1: 1, pause: 0.6 };
+            if (mobile) return [
+                legLaunch,
+                { path: buildPath(orbit), speed: 0.24, s0: 0.55, s1: 0.55, under: true, planet, pause: 1.0 },
+                legEmerge
+            ];
+
             // volta pelo lado: desce rente à borda direita, passa sob o texto e acima do
             // "O que fazemos?" e sai pela esquerda, por baixo dos desenhos
             const tag = docRect(banner.querySelector('.seo-tagline'));
@@ -210,14 +285,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 { x: b.l - w, y: under }
             ];
 
-            // renasce dos rabiscos: surge pequeno no giz da esquerda e cresce até o ninho
-            const emerge = [{ x: b.l - w * 0.3, y: hy + b.h * 0.13 }, { x: b.l + b.w * 0.12, y: hy + b.h * 0.06 }, { x: hx, y: hy }];
-
             return [
-                { path: buildPath(launch), speed: 0.16, s0: 1, s1: 1, pause: 0.6 },
+                legLaunch,
                 { path: buildPath(orbit), speed: 0.24, s0: 0.55, s1: 0.55, under: true, planet, pause: 0 },
                 { path: buildPath(side), speed: 0.27, s0: 0.55, s1: 0.6, pause: 1.0 },
-                { path: buildPath(emerge), speed: 0.12, s0: 0.3, s1: 1, emerge: true, pause: 0 }
+                legEmerge
             ];
         }
 
@@ -250,7 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (rocket.phase < 0) { rocket.wait = 0.001; return false; }  // primeira decolagem
             const leg = rocket.legs[rocket.phase];
-            rocket.dist += size.bw * leg.speed * dt;
+            rocket.dist += size.v * leg.speed * dt;
             const u = Math.min(1, rocket.dist / leg.path.len);
             const p = pointAt(leg.path, rocket.dist);
             rocket.x = p.x; rocket.y = p.y;
@@ -305,7 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 for (const p of params) {
                     if (!p.el.classList.contains('is-in')) continue;
                     if (p.el === like && state.live) continue;     // o CSS cuida da fila de likes
-                    if (p.el === rocketEl && state.live && canFly() && moveRocket(dt)) continue;
+                    if (p.el === rocketEl && state.live && moveRocket(dt)) continue;
                     const isPolvo = p.el.classList.contains('bh-polvo');
                     const isLaptop = p.el.classList.contains('bh-laptop');
                     // tentáculo e notebook flutuam juntos (mesma fase) para a ponta não desalinhar
