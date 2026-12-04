@@ -33,115 +33,166 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('resize', setParceirosDuration);
     }
 
-    const carouselContainer = document.querySelector('.carousel-container');
-    const carouselItems = document.querySelectorAll('.carousel-item');
-    const numItems = carouselItems.length;
-    const angleStep = (2 * Math.PI) / numItems;
+    // --- Banner principal: ícones nascem do giz e flutuam ---
+    // Cada ícone parte de dentro da faixa laranja (--ex) e desliza até seu lugar,
+    // primeiro os mais próximos do giz. Depois flutua devagar, cada um no seu ritmo.
+    // Pausa fora da tela e respeita "reduzir movimento".
+    const banner = document.querySelector('#banner-hero');
+    if (banner) {
+        const icons = Array.from(banner.querySelectorAll('.bh-icon'));
+        const art = banner.querySelector('.bh-art');
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const state = { icons: icons.length, entered: 0, running: false, frames: 0 };
+        window.__bannerHero = state; // estado mínimo para teste automático
 
-    function getRadius() {
-        if (window.innerWidth >= 768) return 400;
-        const itemHalfWidth = 75; // 150/2
-        return Math.max(50, (window.innerWidth / 2) - itemHalfWidth - 5);
-    }
-
-    function getParabola() {
-        return window.innerWidth < 768 ? 0.001 : 0.0003;
-    }
-
-    let radiusX = getRadius();
-    let parabolaStrength = getParabola();
-    let currentAngle = 0;
-
-    window.addEventListener('resize', () => {
-        radiusX = getRadius();
-        parabolaStrength = getParabola();
-    });
-
-    function updateCarousel() {
-        carouselItems.forEach((item, index) => {
-            const angle = currentAngle + index * angleStep;
-            const x = Math.sin(angle) * radiusX;
-            // Parábola invertida: centro desce, extremidades sobem
-            const y = -(parabolaStrength * (x * x)) + 30;
-            const z = Math.cos(angle); // -1 (fundo) a 1 (frente)
-
-            // Escala e opacidade baseadas na profundidade
-            const scale = 0.6 + 0.4 * ((z + 1) / 2);   // 0.6 a 1.0
-            const opacity = 0.3 + 0.7 * ((z + 1) / 2);  // 0.3 a 1.0
-            const zIndex = Math.round((z + 1) * 10);
-
-            item.style.transform = `translateX(${x}px) translateY(${y}px) scale(${scale.toFixed(3)})`;
-            item.style.opacity = opacity.toFixed(2);
-            item.style.zIndex = zIndex;
+        const EDGE = 0.36; // borda do giz, em fração da largura da área de arte
+        const params = icons.map((el) => {
+            const inArt = art.contains(el);
+            const center = inArt ? el.offsetLeft + el.offsetWidth / 2 : 0;
+            const ex = inArt ? Math.min(-12, art.clientWidth * EDGE - center) : -art.clientWidth * 0.25;
+            el.style.setProperty('--ex', ex.toFixed(1) + 'px');
+            return {
+                el,
+                dist: -ex,
+                phase: Math.random() * Math.PI * 2,
+                speed: 0.5 + Math.random() * 0.3,
+                sway: el.src.includes('polvo') ? 1.5 : 2.5 // graus de balanço
+            };
         });
-    }
 
-    // Rotação automática suave
-    let autoRotateActive = true;
-    const rotationSpeed = 0.004; // Radianos por frame
+        // Entrada escalonada: o mais perto do giz sai primeiro
+        void banner.offsetWidth; // aplica --ex antes de iniciar a transição
+        const order = params.slice().sort((a, b) => a.dist - b.dist);
+        order.forEach((p, i) => {
+            setTimeout(() => {
+                p.el.classList.add('is-in');
+                state.entered++;
+            }, reduceMotion ? 0 : 200 + i * 110);
+        });
 
-    function autoRotateLoop() {
-        if (autoRotateActive) {
-            currentAngle += rotationSpeed;
+        // --- Storytelling: cada item ganha um papel depois que todos entraram ---
+        // Like: duas cópias formam uma fila de likes subindo (o CSS anima, aqui só criamos).
+        const like = banner.querySelector('.bh-like');
+        if (like && !reduceMotion) {
+            [-1.8].forEach(delay => {
+                const copy = like.cloneNode();
+                copy.classList.add('bh-like-copy');
+                copy.style.animationDelay = delay + 's';
+                like.after(copy);
+            });
         }
-        updateCarousel();
-        requestAnimationFrame(autoRotateLoop);
-    }
-
-    updateCarousel();
-    requestAnimationFrame(autoRotateLoop);
-
-    // --- Interação com o mouse e touch para controle manual ---
-    let isDragging = false;
-    let startX = 0;
-    let startAngle = 0;
-
-    function handleStart(clientX) {
-        isDragging = true;
-        startX = clientX;
-        startAngle = currentAngle;
-        autoRotateActive = false;
-        carouselContainer.style.cursor = 'grabbing';
-    }
-
-    function handleMove(clientX) {
-        if (!isDragging) return;
-        const deltaX = clientX - startX;
-        currentAngle = startAngle + deltaX * 0.005;
-    }
-
-    function handleEnd() {
-        if (isDragging) {
-            isDragging = false;
-            autoRotateActive = true;
-            carouselContainer.style.cursor = '';
+        // A segunda camada só começa no primeiro scroll (e depois da entrada terminar).
+        // Até lá, todos os ícones apenas flutuam no lugar.
+        state.live = false;
+        let entranceDone = false, scrolled = window.scrollY > 0;
+        function goLive() {
+            if (state.live || !entranceDone || !scrolled) return;
+            banner.classList.add('is-live');
+            state.live = true;
         }
-    }
-
-    // Eventos de Mouse e Touch — só registra se o carrossel existir na página
-    if (carouselContainer) {
-        carouselContainer.addEventListener('mousedown', (e) => {
-            handleStart(e.clientX);
-            e.preventDefault();
-        });
-
-        document.addEventListener('mousemove', (e) => {
-            handleMove(e.clientX);
-        });
-
-        document.addEventListener('mouseup', handleEnd);
-        document.addEventListener('mouseleave', handleEnd);
-
-        carouselContainer.addEventListener('touchstart', (e) => {
-            handleStart(e.touches[0].clientX);
+        window.addEventListener('scroll', function onScroll() {
+            scrolled = true;
+            window.removeEventListener('scroll', onScroll);
+            goLive();
         }, { passive: true });
+        setTimeout(() => { entranceDone = true; goLive(); },
+            reduceMotion ? 0 : 200 + order.length * 110 + 1400);
 
-        document.addEventListener('touchmove', (e) => {
-            handleMove(e.touches[0].clientX);
-        }, { passive: true });
+        // Foguete: passeia pelo banner quicando nas bordas, com o bico sempre na
+        // direção do movimento (o desenho original aponta para cima-direita, -34°).
+        // Indo para a esquerda ele é espelhado, para não ficar de cabeça para baixo.
+        const rocketEl = banner.querySelector('.bh-foguete');
+        const ROCKET_NOSE = -34;
+        const rocket = { x: 0, y: 0, vx: 0, vy: 0, rot: 0, flip: 1, started: false };
+        state.rocket = rocket;
 
-        document.addEventListener('touchend', handleEnd);
-        document.addEventListener('touchcancel', handleEnd);
+        function rocketBounds() {
+            // área livre em px, relativa à posição de origem do foguete
+            const clip = getComputedStyle(art).overflow === 'hidden' ? art : banner;
+            const hx = art.offsetLeft + rocketEl.offsetLeft;
+            const hy = art.offsetTop + rocketEl.offsetTop;
+            const ox = clip === art ? art.offsetLeft : 0;
+            const oy = clip === art ? art.offsetTop : 0;
+            return {
+                minX: ox - hx, maxX: ox + clip.clientWidth - hx - rocketEl.offsetWidth,
+                minY: oy - hy, maxY: oy + clip.clientHeight - hy - rocketEl.offsetHeight
+            };
+        }
+
+        function moveRocket(dt, sec) {
+            if (!rocket.started) {
+                const speed = banner.clientWidth * 0.07;          // ~100 px/s em 1440px
+                const ang = (ROCKET_NOSE * Math.PI) / 180;         // sai na direção em que já aponta
+                rocket.vx = Math.cos(ang) * speed;
+                rocket.vy = Math.sin(ang) * speed;
+                rocket.started = true;
+            }
+            // curva suave contínua, para não andar só em linha reta
+            const turn = Math.sin(sec * 0.45) * 0.35 * dt;
+            const c = Math.cos(turn), s = Math.sin(turn);
+            [rocket.vx, rocket.vy] = [rocket.vx * c - rocket.vy * s, rocket.vx * s + rocket.vy * c];
+            rocket.x += rocket.vx * dt;
+            rocket.y += rocket.vy * dt;
+            const b = rocketBounds();
+            if (rocket.x < b.minX) { rocket.x = b.minX; rocket.vx = Math.abs(rocket.vx); }
+            if (rocket.x > b.maxX) { rocket.x = b.maxX; rocket.vx = -Math.abs(rocket.vx); }
+            if (rocket.y < b.minY) { rocket.y = b.minY; rocket.vy = Math.abs(rocket.vy); }
+            if (rocket.y > b.maxY) { rocket.y = b.maxY; rocket.vy = -Math.abs(rocket.vy); }
+            // rotação: vira suave pelo caminho mais curto até alinhar o bico ao movimento
+            const flip = rocket.vx < 0 ? -1 : 1;
+            const heading = (Math.atan2(rocket.vy, rocket.vx) * 180) / Math.PI;
+            // espelhado, o bico aponta para 180° - (-34°); a rotação compensa isso
+            const target = flip === 1 ? heading - ROCKET_NOSE : heading - (180 - ROCKET_NOSE);
+            if (flip !== rocket.flip) { rocket.flip = flip; rocket.rot = target; }
+            let diff = ((target - rocket.rot + 540) % 360) - 180;
+            rocket.rot += diff * Math.min(1, dt * 5);
+            rocketEl.style.setProperty('--fx', flip);
+            rocketEl.style.setProperty('--dx', rocket.x.toFixed(1) + 'px');
+            rocketEl.style.setProperty('--dy', rocket.y.toFixed(1) + 'px');
+            rocketEl.style.setProperty('--dr', rocket.rot.toFixed(1) + 'deg');
+        }
+
+        if (!reduceMotion) {
+            let visible = true;
+            let last = 0;
+            new IntersectionObserver(([entry]) => {
+                visible = entry.isIntersecting;
+                if (visible && !state.running) { last = 0; requestAnimationFrame(loop); }
+            }).observe(banner);
+
+            function loop(t) {
+                if (!visible) { state.running = false; return; }
+                state.running = true;
+                state.frames++;
+                const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+                last = t;
+                const unit = banner.clientWidth / 300; // amplitude escala com o banner
+                const sec = t / 1000;
+                for (const p of params) {
+                    if (!p.el.classList.contains('is-in')) continue;
+                    if (p.el === like && state.live) continue;     // o CSS cuida da fila de likes
+                    if (p.el === rocketEl && state.live) { moveRocket(dt, sec); continue; }
+                    const isPolvo = p.el.classList.contains('bh-polvo');
+                    const isLaptop = p.el.classList.contains('bh-laptop');
+                    // tentáculo e notebook flutuam juntos (mesma fase) para a ponta não desalinhar
+                    const a = (isPolvo || isLaptop) ? sec * 0.6 + 1 : sec * p.speed + p.phase;
+                    let dr = Math.sin(a * 0.8) * (isPolvo || isLaptop ? 0.8 : p.sway);
+                    let press = 0;
+                    // "digitação": um compasso só. A ponta desce no teclado (giro horário)
+                    // e, no mesmo instante, o notebook afunda e treme um pouco.
+                    if (state.live && (isPolvo || isLaptop)) {
+                        const burst = Math.sqrt(Math.max(0, Math.sin(sec * 1.3)));
+                        const tap = burst * Math.pow(Math.max(0, Math.sin(sec * Math.PI * 2 * 4.5)), 3);
+                        if (isPolvo) dr += 2.2 * tap;
+                        else { dr += 0.9 * tap; press = unit * 0.5 * tap; }
+                    }
+                    p.el.style.setProperty('--dx', (Math.cos(a * 0.7) * unit * 0.5).toFixed(2) + 'px');
+                    p.el.style.setProperty('--dy', (Math.sin(a) * unit * 1.1 + press).toFixed(2) + 'px');
+                    p.el.style.setProperty('--dr', dr.toFixed(2) + 'deg');
+                }
+                requestAnimationFrame(loop);
+            }
+        }
     }
 
 
@@ -153,8 +204,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!targetId.startsWith('#')) return;
 
             e.preventDefault();
-            // Se for o link para '#cases', rolar para '#carousel-section'
-            const targetElement = (targetId === '#cases') ? document.querySelector('#carousel-section') : document.querySelector(targetId);
+            // Se for o link para '#cases', rolar para o banner
+            const targetElement = (targetId === '#cases') ? document.querySelector('#banner-hero') : document.querySelector(targetId);
 
             if (targetElement) {
                 targetElement.scrollIntoView({
@@ -177,81 +228,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }, { threshold: 0.3 });
 
         observerObvio.observe(sectionObvio);
-    }
-
-    // --- Animação Floating Shapes ---
-    const servicosSection = document.getElementById('servicos');
-    const shapesContainer = document.getElementById('floating-shapes-container');
-    const shapesElements = document.querySelectorAll('.floating-shape');
-
-    if (servicosSection && shapesContainer && shapesElements.length > 0) {
-        // Ajusta a altura do container para cobrir desde o topo até a section serviços
-        function resizeContainer() {
-            const rect = servicosSection.getBoundingClientRect();
-            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-            shapesContainer.style.height = (rect.top + scrollTop) + 'px';
-        }
-
-        window.addEventListener('resize', resizeContainer);
-        setTimeout(resizeContainer, 100);
-
-        const shapesData = [];
-        
-        shapesElements.forEach(el => {
-            const speedMultiplier = 0.5 + Math.random() * 0.6; // Entre 0.5 e 1.1 (velocidade agradável)
-            shapesData.push({
-                el: el,
-                x: Math.random() * (window.innerWidth - 100),
-                y: Math.random() * 500, // Inicia mais pra cima
-                vx: (Math.random() > 0.5 ? 1 : -1) * speedMultiplier,
-                vy: (Math.random() > 0.5 ? 1 : -1) * speedMultiplier,
-                rot: Math.random() * 360,
-                vRot: (Math.random() - 0.5) * 0.8, // leve rotação
-                width: 80,
-                height: 80
-            });
-        });
-
-        function animateShapes() {
-            const containerW = shapesContainer.clientWidth;
-            const containerH = shapesContainer.clientHeight;
-
-            shapesData.forEach(shape => {
-                shape.x += shape.vx;
-                shape.y += shape.vy;
-                shape.rot += shape.vRot;
-
-                // Colisões nas extremidades mudam o curso (inverte a velocidade)
-                if (shape.x <= 0) {
-                    shape.x = 0;
-                    shape.vx *= -1;
-                } else if (shape.x + shape.width >= containerW) {
-                    shape.x = containerW - shape.width;
-                    shape.vx *= -1;
-                }
-
-                if (shape.y <= 0) {
-                    shape.y = 0;
-                    shape.vy *= -1;
-                } else if (shape.y + shape.height >= containerH) {
-                    shape.y = containerH - shape.height;
-                    shape.vy *= -1;
-                }
-
-                shape.el.style.transform = `translate(${shape.x}px, ${shape.y}px) rotate(${shape.rot}deg)`;
-            });
-
-            requestAnimationFrame(animateShapes);
-        }
-
-        setTimeout(() => {
-            shapesData.forEach(shape => {
-                shape.width = shape.el.offsetWidth || 80;
-                shape.height = shape.el.offsetHeight || 80;
-            });
-            resizeContainer();
-            animateShapes();
-        }, 150);
     }
 
     // --- Serviços Avulsos — auto-collapse on scroll ---
