@@ -247,7 +247,7 @@ h2 {
     translate: var(--ex, -40px) 0;
     scale: .35;
     filter: blur(6px);
-    transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(var(--r, 0deg) + var(--dr, 0deg))) scale(var(--fx, 1), 1);
+    transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(var(--r, 0deg) + var(--dr, 0deg))) scale(calc(var(--fx, 1) * var(--rs, 1)), var(--rs, 1));
     transition: opacity .9s ease, translate 1.3s cubic-bezier(.22, 1, .36, 1), scale 1.3s cubic-bezier(.34, 1.4, .64, 1), filter 1s ease;
     will-change: transform, translate;
 }
@@ -328,10 +328,10 @@ h2 {
 }
 
 @keyframes bh-like {
-    0% { translate: 0 75%; scale: .55; opacity: 0; }
+    0% { translate: 0 70%; scale: .55; opacity: 0; }
     18% { scale: 1; opacity: 1; }
     70% { opacity: 1; }
-    100% { translate: 0 -115%; scale: .85; opacity: 0; }
+    100% { translate: 0 -55%; scale: .85; opacity: 0; }
 }
 
 /* Certificado: pisca duas vezes com um brilho, depois descansa */
@@ -345,8 +345,17 @@ h2 {
     86% { opacity: 1; filter: drop-shadow(0 0 .5cqw rgba(255, 106, 26, .9)); }
 }
 
-/* Foguete: anda pelo banner inteiro, por trás do texto */
-#banner-hero .bh-foguete { z-index: 0; }
+/* Foguete em voo: elemento da página, acima do cabeçalho, para sair e voltar pela tela */
+.bh-flyer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: auto;
+    z-index: 1001;
+    pointer-events: none;
+    user-select: none;
+    will-change: transform;
+}
 
 
 /* _________________________________________________*/

@@ -98,58 +98,192 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => { entranceDone = true; goLive(); },
             reduceMotion ? 0 : 200 + order.length * 110 + 1400);
 
-        // Foguete: passeia pelo banner quicando nas bordas, com o bico sempre na
-        // direção do movimento (o desenho original aponta para cima-direita, -34°).
-        // Indo para a esquerda ele é espelhado, para não ficar de cabeça para baixo.
+        // Foguete: decola do ninho numa diagonal para a direita e some pelo topo; menor,
+        // dá duas voltas no planetinha (o círculo escuro); desce pela lateral direita,
+        // passa sob o texto e acima do "O que fazemos?" e sai pela esquerda; renasce dos
+        // rabiscos de giz crescendo até o ninho, descansa flutuando e recomeça.
+        // Em voo ele vira um elemento da página (fora do banner) para poder sair dele
+        // e passar sobre o cabeçalho. O bico segue a direção do movimento, mas o corpo
+        // fica sempre inclinado para a direita (o desenho aponta para -34°).
+        // No celular não há corredor livre: ele só flutua no lugar.
         const rocketEl = banner.querySelector('.bh-foguete');
+        const pill = document.querySelector('#suaPersonalidade .qstFraco');
         const ROCKET_NOSE = -34;
-        const rocket = { x: 0, y: 0, vx: 0, vy: 0, rot: 0, flip: 1, started: false };
+        const rocket = { x: 0, y: 0, rot: 0, flip: 1, s: 1, dist: 0, phase: -1, legs: null, wait: 0, laps: 0, flyer: null };
         state.rocket = rocket;
 
-        function rocketBounds() {
-            // área livre em px, relativa à posição de origem do foguete
-            const clip = getComputedStyle(art).overflow === 'hidden' ? art : banner;
-            const hx = art.offsetLeft + rocketEl.offsetLeft;
-            const hy = art.offsetTop + rocketEl.offsetTop;
-            const ox = clip === art ? art.offsetLeft : 0;
-            const oy = clip === art ? art.offsetTop : 0;
-            return {
-                minX: ox - hx, maxX: ox + clip.clientWidth - hx - rocketEl.offsetWidth,
-                minY: oy - hy, maxY: oy + clip.clientHeight - hy - rocketEl.offsetHeight
-            };
+        // medidas lidas só quando o tamanho muda: ler layout a cada quadro, depois de
+        // escrever estilos, força o navegador a recalcular a página inteira
+        const size = { bw: 0, rw: 0, rh: 0, fly: false };
+        const measure = () => {
+            size.bw = banner.clientWidth;
+            size.rw = rocketEl.offsetWidth;
+            size.rh = rocketEl.offsetHeight;
+            size.fly = getComputedStyle(art).overflow !== 'hidden';
+        };
+        measure();
+        new ResizeObserver(measure).observe(banner);
+        const canFly = () => size.fly;
+        const docRect = (el) => {
+            const r = el.getBoundingClientRect();
+            return { l: r.left + scrollX, t: r.top + scrollY, r: r.right + scrollX, b: r.bottom + scrollY, w: r.width, h: r.height };
+        };
+
+        // curva suave (Catmull-Rom) pelos pontos, amostrada por distância
+        function buildPath(pts) {
+            const out = [];
+            const P = [pts[0], ...pts, pts[pts.length - 1]];
+            for (let i = 1; i < P.length - 2; i++) {
+                const [p0, p1, p2, p3] = [P[i - 1], P[i], P[i + 1], P[i + 2]];
+                for (let k = 0; k < 24; k++) {
+                    const t = k / 24, t2 = t * t, t3 = t2 * t;
+                    const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+                    out.push({ x: f(p0.x, p1.x, p2.x, p3.x), y: f(p0.y, p1.y, p2.y, p3.y) });
+                }
+            }
+            out.push(pts[pts.length - 1]);
+            let len = 0;
+            out[0].d = 0;
+            for (let i = 1; i < out.length; i++) { len += Math.hypot(out[i].x - out[i - 1].x, out[i].y - out[i - 1].y); out[i].d = len; }
+            return { pts: out, len };
+        }
+        function pointAt(path, d) {
+            const p = path.pts;
+            // a distância só cresce: continua a busca de onde parou no quadro anterior
+            let i = path.cursor || 1;
+            if (p[i - 1].d > d) i = 1;
+            while (i < p.length - 1 && p[i].d < d) i++;
+            path.cursor = i;
+            const a = p[i - 1], b = p[i], k = (d - a.d) / ((b.d - a.d) || 1);
+            return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, vx: b.x - a.x, vy: b.y - a.y };
         }
 
-        function moveRocket(dt, sec) {
-            if (!rocket.started) {
-                const speed = banner.clientWidth * 0.07;          // ~100 px/s em 1440px
-                const ang = (ROCKET_NOSE * Math.PI) / 180;         // sai na direção em que já aponta
-                rocket.vx = Math.cos(ang) * speed;
-                rocket.vy = Math.sin(ang) * speed;
-                rocket.started = true;
+        // Um ciclo do foguete, medido na página atual. Cada etapa tem trajeto, velocidade
+        // (fração da largura do banner por segundo), tamanho no início e no fim e pausa depois.
+        function planCycle() {
+            const b = docRect(banner);
+            const w = rocketEl.offsetWidth, h = rocketEl.offsetHeight;
+            const r = docRect(rocketEl);
+            const hx = (r.l + r.r) / 2, hy = (r.t + r.b) / 2;
+            // onde começa de fato o texto da linha cinza do topo (não a caixa do h1)
+            const title = banner.querySelector('h1');
+            const rg = document.createRange(); rg.selectNodeContents(title);
+            const tl = rg.getBoundingClientRect().left + scrollX;
+            const tb = docRect(title).b;
+            const topY = Math.min(b.t - 140, scrollY - h * 1.2);        // acima da tela
+
+            // decolagem: diagonal do ninho até sumir pelo topo, antes do começo da linha cinza
+            const k = (tl - w * 0.62 - hx) / (hy - tb);
+            const launch = [{ x: hx, y: hy }, { x: hx + k * (hy - topY), y: topY }];
+
+            // duas voltas no equador do planetinha: uma elipse inclinada em volta do centro
+            // do círculo. Na metade da frente o foguete passa por cima do planeta; na de
+            // trás some atrás dele. Começa e termina escondido (atrás do planeta / fora da tela).
+            const c = docRect(banner.querySelector('.bh-circle'));
+            const pcx = c.l + c.w * 825 / 800, pcy = c.t, R = c.w * 532 / 800;
+            const tilt = 45 * Math.PI / 180;
+            const ux = -Math.cos(tilt), uy = Math.sin(tilt);            // eixo maior, para a esquerda-baixo
+            const vx = Math.sin(tilt), vy = Math.cos(tilt);             // eixo menor, para a frente (baixo)
+            const rx = R * 1.2, ry = R * 0.34;
+            const orbit = [];
+            for (let i = 0; i <= 200; i++) {
+                const t = Math.PI * (1.5 + 3.5 * i / 200);              // trás → frente → ... → ponta direita
+                const a = rx * Math.cos(t), e = ry * Math.sin(t);
+                orbit.push({ x: pcx + a * ux + e * vx, y: pcy + a * uy + e * vy });
             }
-            // curva suave contínua, para não andar só em linha reta
-            const turn = Math.sin(sec * 0.45) * 0.35 * dt;
-            const c = Math.cos(turn), s = Math.sin(turn);
-            [rocket.vx, rocket.vy] = [rocket.vx * c - rocket.vy * s, rocket.vx * s + rocket.vy * c];
-            rocket.x += rocket.vx * dt;
-            rocket.y += rocket.vy * dt;
-            const b = rocketBounds();
-            if (rocket.x < b.minX) { rocket.x = b.minX; rocket.vx = Math.abs(rocket.vx); }
-            if (rocket.x > b.maxX) { rocket.x = b.maxX; rocket.vx = -Math.abs(rocket.vx); }
-            if (rocket.y < b.minY) { rocket.y = b.minY; rocket.vy = Math.abs(rocket.vy); }
-            if (rocket.y > b.maxY) { rocket.y = b.maxY; rocket.vy = -Math.abs(rocket.vy); }
-            // rotação: vira suave pelo caminho mais curto até alinhar o bico ao movimento
-            const flip = rocket.vx < 0 ? -1 : 1;
-            const heading = (Math.atan2(rocket.vy, rocket.vx) * 180) / Math.PI;
-            // espelhado, o bico aponta para 180° - (-34°); a rotação compensa isso
-            const target = flip === 1 ? heading - ROCKET_NOSE : heading - (180 - ROCKET_NOSE);
-            if (flip !== rocket.flip) { rocket.flip = flip; rocket.rot = target; }
-            let diff = ((target - rocket.rot + 540) % 360) - 180;
-            rocket.rot += diff * Math.min(1, dt * 5);
-            rocketEl.style.setProperty('--fx', flip);
-            rocketEl.style.setProperty('--dx', rocket.x.toFixed(1) + 'px');
-            rocketEl.style.setProperty('--dy', rocket.y.toFixed(1) + 'px');
-            rocketEl.style.setProperty('--dr', rocket.rot.toFixed(1) + 'deg');
+            const planet = { x: pcx, y: pcy, R, vx, vy };
+
+            // volta pelo lado: desce rente à borda direita, passa sob o texto e acima do
+            // "O que fazemos?" e sai pela esquerda, por baixo dos desenhos
+            const tag = docRect(banner.querySelector('.seo-tagline'));
+            const pr = pill ? docRect(pill) : { l: b.l + b.w * 0.43, r: b.l + b.w * 0.57, t: b.b + 60 };
+            const sh = h * 0.6;
+            const under = b.b + sh * 0.75;                               // abaixo do banner, acima do título da seção
+            const side = [
+                orbit[orbit.length - 1],
+                { x: b.r - w * 0.07, y: tag.t },
+                { x: b.r - b.w * 0.08, y: tag.b + sh * 0.65 },
+                { x: pr.r + w * 0.4, y: pr.t - sh * 0.7 },
+                { x: pr.l - w * 0.3, y: pr.t - sh * 0.7 },
+                { x: pr.l - w * 0.9, y: under },
+                { x: b.l + b.w * 0.15, y: under },
+                { x: b.l - w, y: under }
+            ];
+
+            // renasce dos rabiscos: surge pequeno no giz da esquerda e cresce até o ninho
+            const emerge = [{ x: b.l - w * 0.3, y: hy + b.h * 0.13 }, { x: b.l + b.w * 0.12, y: hy + b.h * 0.06 }, { x: hx, y: hy }];
+
+            return [
+                { path: buildPath(launch), speed: 0.16, s0: 1, s1: 1, pause: 0.6 },
+                { path: buildPath(orbit), speed: 0.24, s0: 0.55, s1: 0.55, under: true, planet, pause: 0 },
+                { path: buildPath(side), speed: 0.27, s0: 0.55, s1: 0.6, pause: 1.0 },
+                { path: buildPath(emerge), speed: 0.12, s0: 0.3, s1: 1, emerge: true, pause: 0 }
+            ];
+        }
+
+        // devolve true enquanto o foguete está em voo (o original fica escondido)
+        function moveRocket(dt) {
+            if (!rocket.flyer) {
+                const f = rocketEl.cloneNode();
+                f.className = 'bh-flyer';
+                f.removeAttribute('style');
+                f.setAttribute('aria-hidden', 'true');
+                f.style.display = 'none';                                // só aparece já no ninho
+                document.body.appendChild(f);
+                rocket.flyer = f;
+            }
+            const f = rocket.flyer;
+            if (rocket.wait > 0) {                                       // pausa (fora da tela ou no ninho)
+                rocket.wait -= dt;
+                if (rocket.wait > 0) return rocket.phase >= 0;
+                if (rocket.phase < 0) rocket.legs = planCycle();         // nova decolagem
+                rocket.phase++;
+                rocket.dist = 0;
+                if (rocket.phase >= rocket.legs.length) {               // pousou: descansa flutuando
+                    rocket.phase = -1; rocket.laps++;
+                    rocket.wait = 3.5;                                   // descanso no ninho
+                    f.style.display = 'none';
+                    rocketEl.style.visibility = '';
+                    return false;
+                }
+                if (rocket.phase === 0) { f.style.display = ''; rocketEl.style.visibility = 'hidden'; rocket.rot = 0; rocket.flip = 1; rocket.lastFlip = 1; }
+            }
+            if (rocket.phase < 0) { rocket.wait = 0.001; return false; }  // primeira decolagem
+            const leg = rocket.legs[rocket.phase];
+            rocket.dist += size.bw * leg.speed * dt;
+            const u = Math.min(1, rocket.dist / leg.path.len);
+            const p = pointAt(leg.path, rocket.dist);
+            rocket.x = p.x; rocket.y = p.y;
+            rocket.s = leg.s0 + (leg.s1 - leg.s0) * (leg.emerge ? 1 - Math.pow(1 - u, 2) : u);
+            const speed = Math.hypot(p.vx, p.vy);
+            if (speed > 0) {
+                // o bico vai sempre para o lado do movimento; na subida/descida quase
+                // vertical mantém o lado atual (não pisca nas curvas)
+                if (p.vx < -0.3 * speed) rocket.flip = -1;
+                else if (p.vx > 0.3 * speed) rocket.flip = 1;
+                let heading = (Math.atan2(p.vy, p.vx) * 180) / Math.PI;
+                // indo para a direita, o corpo fica sempre na diagonal
+                if (rocket.flip === 1 && !leg.under) heading = Math.max(-62, Math.min(-28, heading));
+                let target = rocket.flip === 1 ? heading - ROCKET_NOSE : heading - (180 - ROCKET_NOSE);
+                if (leg.emerge && u > 0.6) target *= (1 - u) / 0.4;     // chega no ninho na pose original
+                if (rocket.lastFlip !== rocket.flip) { rocket.lastFlip = rocket.flip; rocket.rot = target; }
+                const diff = ((target - rocket.rot + 540) % 360) - 180;
+                rocket.rot += diff * Math.min(1, dt * 6);
+            }
+            const w = size.rw, h = size.rh;
+            f.style.width = w + 'px';
+            f.style.zIndex = leg.under ? '999' : '';                     // nas voltas passa atrás do cabeçalho
+            let op = leg.emerge ? Math.min(1, u / 0.35) : 1;
+            if (leg.planet) {                                            // atrás do planeta: some
+                const pl = leg.planet, dx = rocket.x - pl.x, dy = rocket.y - pl.y;
+                const behind = dx * pl.vx + dy * pl.vy < 0;
+                if (behind) op = Math.max(0, Math.min(1, (Math.hypot(dx, dy) - pl.R) / (w * 0.25)));
+            }
+            f.style.opacity = op < 1 ? op.toFixed(2) : '';
+            f.style.filter = leg.emerge && u < 0.35 ? `blur(${(4 * (1 - u / 0.35)).toFixed(1)}px)` : '';
+            f.style.transform = `translate(${(rocket.x - w / 2).toFixed(1)}px, ${(rocket.y - h / 2).toFixed(1)}px) rotate(${rocket.rot.toFixed(1)}deg) scale(${(rocket.s * rocket.flip).toFixed(3)}, ${rocket.s.toFixed(3)})`;
+            if (u >= 1) rocket.wait = leg.pause || 0.001;
+            return true;
         }
 
         if (!reduceMotion) {
@@ -166,12 +300,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 state.frames++;
                 const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
                 last = t;
-                const unit = banner.clientWidth / 300; // amplitude escala com o banner
+                const unit = size.bw / 300; // amplitude escala com o banner
                 const sec = t / 1000;
                 for (const p of params) {
                     if (!p.el.classList.contains('is-in')) continue;
                     if (p.el === like && state.live) continue;     // o CSS cuida da fila de likes
-                    if (p.el === rocketEl && state.live) { moveRocket(dt, sec); continue; }
+                    if (p.el === rocketEl && state.live && canFly() && moveRocket(dt)) continue;
                     const isPolvo = p.el.classList.contains('bh-polvo');
                     const isLaptop = p.el.classList.contains('bh-laptop');
                     // tentáculo e notebook flutuam juntos (mesma fase) para a ponta não desalinhar
