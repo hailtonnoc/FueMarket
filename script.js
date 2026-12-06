@@ -550,13 +550,38 @@ document.addEventListener('DOMContentLoaded', () => {
         rightCol.classList.add('rising');
     }
 
-    function showCase(index) {
+    // Troca de case: os mocks saem no sentido da navegação, as imagens novas
+    // já carregadas entram do lado oposto; só translate/opacity (a rotação do CSS fica intacta)
+    const preload = src => { const im = new Image(); im.src = src; return im.decode().catch(() => {}); };
+    const EASE_OUT = 'cubic-bezier(.22, 1, .36, 1)';
+    function showCase(index, dir = 1) {
         if (isCaseAnimating) return;
         isCaseAnimating = true;
         currentCaseIndex = ((index % casesData.length) + casesData.length) % casesData.length;
-        populateCase(casesData[currentCaseIndex]);
-        playCaseAnim();
-        setTimeout(() => { isCaseAnimating = false; }, 1500);
+        const data = casesData[currentCaseIndex];
+        const phones = [phoneBack, phoneFront], info = [statsCard, centerCol, rightCol];
+        const out = [
+            ...phones.map((el, i) => el.animate(
+                { translate: ['0 0', `${-dir * 70}px 0`], opacity: [1, 0] },
+                { duration: 380, delay: i * 50, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' })),
+            ...info.map((el, i) => el.animate(
+                { translate: ['0 0', '0 -10px'], opacity: [1, 0] },
+                { duration: 280, delay: i * 40, easing: 'ease-in', fill: 'forwards' }))
+        ];
+        const ready = Promise.all([preload(data.phoneBack), preload(data.phoneFront)]);
+        Promise.all([ready, ...out.map(a => a.finished)]).then(() => {
+            populateCase(data);
+            const enter = [
+                ...phones.map((el, i) => el.animate(
+                    { translate: [`${dir * 90}px 0`, '0 0'], opacity: [0, 1] },
+                    { duration: 700, delay: i * 90, easing: EASE_OUT, fill: 'backwards' })),
+                ...info.map((el, i) => el.animate(
+                    { translate: ['0 18px', '0 0'], opacity: [0, 1] },
+                    { duration: 520, delay: 180 + i * 80, easing: EASE_OUT, fill: 'backwards' }))
+            ];
+            out.forEach(a => a.cancel());
+            Promise.all(enter.map(a => a.finished)).then(() => { isCaseAnimating = false; });
+        });
     }
 
     const casesSection = document.getElementById('cases');
@@ -582,8 +607,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         casesObserver.observe(casesSection);
 
-        arrowPrev.addEventListener('click', () => showCase(currentCaseIndex - 1));
-        arrowNext.addEventListener('click', () => showCase(currentCaseIndex + 1));
+        arrowPrev.addEventListener('click', () => showCase(currentCaseIndex - 1, -1));
+        arrowNext.addEventListener('click', () => showCase(currentCaseIndex + 1, 1));
     }
 
     // --- Menu Mobile Toggle ---
