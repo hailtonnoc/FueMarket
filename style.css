@@ -197,8 +197,9 @@ h2 {
     --bh-orange: #ff6a1a;
     --bh-brown: #3a2e20;
     position: relative;
-    width: 100%;
-    max-width: 1600px;
+    /* cabe na altura da tela (topo de 100px + respiro): em telas largas e baixas,
+       ou com zoom reduzido, o banner encolhe em vez de passar da dobra */
+    width: min(100%, max(960px, min(1600px, (100svh - 110px) * 2)));
     aspect-ratio: 2 / 1;
     margin: 0 auto 60px;
     overflow: hidden;

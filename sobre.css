@@ -55,20 +55,35 @@
     isolation: isolate;
 }
 
-/* rabisco de giz atrás da foto: maior que ela, inclinado, a foto flutua por cima */
-.founder-img-wrap::before {
+/* dois rabiscos de giz por cima da foto, só nos cantos (superior esquerdo e
+   inferior direito): pegam a borda sem chegar ao centro nem ao texto */
+.founder-img-wrap::before,
+.founder-img-wrap::after {
     content: '';
     position: absolute;
-    inset: -24% -26%;
-    z-index: -1;
+    width: 32%;
+    aspect-ratio: 1;
+    z-index: 1;
     background: url('elementos/img/marca/rabisco.webp') center / contain no-repeat;
-    transform: translate(-14%, 8%) rotate(-10deg);
     pointer-events: none;
 }
 
-.founder-right .founder-img-wrap::before {
-    transform: translate(14%, 8%) rotate(14deg) scaleX(-1);
+.founder-img-wrap::before {
+    top: -10%;
+    left: -10%;
+    transform: rotate(-12deg);
 }
+
+.founder-img-wrap::after {
+    bottom: -10%;
+    right: -10%;
+    transform: rotate(168deg);
+}
+
+/* destaque: rabisco de cima maior na primeira foto, o de baixo maior na segunda */
+.founder-left .founder-img-wrap::before { width: 46%; top: -15%; left: -15%; }
+.founder-right .founder-img-wrap::after { width: 46%; bottom: -15%; right: -15%; }
+.founder-right .founder-img-wrap::before { left: auto; right: -10%; transform: rotate(12deg) scaleX(-1); }
 
 .founder-img {
     width: 100%;
@@ -500,14 +515,11 @@
         margin: 10% 0 16%;
     }
 
-    .founder-img-wrap::before {
-        inset: -12% -14%;
-        transform: translate(-6%, 5%) rotate(-10deg);
-    }
-
-    .founder-right .founder-img-wrap::before {
-        transform: translate(6%, 5%) rotate(14deg) scaleX(-1);
-    }
+    .founder-img-wrap::before { top: -7%; left: -7%; }
+    .founder-img-wrap::after { bottom: -7%; right: -7%; }
+    .founder-left .founder-img-wrap::before { top: -11%; left: -11%; }
+    .founder-right .founder-img-wrap::after { bottom: -11%; right: -11%; }
+    .founder-right .founder-img-wrap::before { left: auto; right: -7%; }
 
     .modelos-grid {
         grid-template-columns: 1fr;
