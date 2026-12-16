@@ -21,34 +21,61 @@
     <meta property="og:description"
         content="Agência de social media para pequenas e médias empresas em São Paulo. Fazemos sua marca aparecer de verdade no digital.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://fuemarket.com.br/">
-    <meta property="og:image" content="https://fuemarket.com.br/elementos/img/marca/Social%20share.png">
+    <meta property="og:url" content="https://www.fuemarket.com.br/">
+    <meta property="og:image" content="https://www.fuemarket.com.br/elementos/img/marca/Social%20share.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="FUE Marketing Digital · Agência de Social Media SP">
     <meta name="twitter:description" content="Agência de social media para pequenas e médias empresas em São Paulo. Fazemos sua marca aparecer de verdade no digital.">
-    <meta name="twitter:image" content="https://fuemarket.com.br/elementos/img/marca/Social%20share.png">
-    <link rel="canonical" href="https://fuemarket.com.br/">
+    <meta name="twitter:image" content="https://www.fuemarket.com.br/elementos/img/marca/Social%20share.png">
+    <link rel="canonical" href="https://www.fuemarket.com.br/">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <title>FUE Marketing Digital · Agência de Social Media SP</title>
     <link rel="icon" href="elementos/img/marca/favicon.ico" type="image/x-icon">
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
-        "@type": "LocalBusiness",
-        "name": "FUE Marketing Digital",
-        "description": "Agência de marketing digital em São Paulo especializada em social media, gestão de redes sociais e produção de conteúdo para pequenas e médias empresas.",
-        "url": "https://fuemarket.com.br",
-        "telephone": "+5511979645256",
-        "address": {
-            "@type": "PostalAddress",
-            "addressLocality": "São Paulo",
-            "addressRegion": "SP",
-            "addressCountry": "BR"
-        },
-        "sameAs": [
-            "https://www.instagram.com/fuemarketingdigital/",
-            "https://www.linkedin.com/in/jad-vieira-1517a0203/"
+        "@graph": [
+            {
+                "@type": ["ProfessionalService", "LocalBusiness"],
+                "@id": "https://www.fuemarket.com.br/#fue",
+                "name": "FUE Marketing Digital",
+                "alternateName": "FUE Market",
+                "description": "Agência de social media e marketing digital em São Paulo para pequenas e médias empresas: gestão de redes sociais, criação de conteúdo, identidade visual, sites e tráfego pago.",
+                "url": "https://www.fuemarket.com.br/",
+                "logo": "https://www.fuemarket.com.br/elementos/img/marca/logo.webp",
+                "image": "https://www.fuemarket.com.br/elementos/img/marca/Social%20share.png",
+                "telephone": "+5511979645256",
+                "priceRange": "A partir de R$200/mês",
+                "address": { "@type": "PostalAddress", "addressLocality": "São Paulo", "addressRegion": "SP", "addressCountry": "BR" },
+                "areaServed": { "@type": "City", "name": "São Paulo" },
+                "knowsAbout": ["Social media", "Gestão de redes sociais", "Marketing digital", "Criação de conteúdo", "Reels", "Identidade visual", "Branding", "Tráfego pago", "Landing page", "Site institucional", "Plano de marketing", "Posicionamento de marca"],
+                "hasOfferCatalog": {
+                    "@type": "OfferCatalog",
+                    "name": "Serviços de marketing digital",
+                    "itemListElement": [
+                        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Gestão de redes sociais" } },
+                        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Criação de conteúdo: posts, Reels, Stories e carrossel" } },
+                        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Identidade visual e Brand Book" } },
+                        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Landing page e site institucional" } },
+                        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Tráfego pago" } },
+                        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Plano de marketing e consultoria estratégica" } }
+                    ]
+                },
+                "sameAs": [
+                    "https://www.instagram.com/fuemarketingdigital/",
+                    "https://www.linkedin.com/in/jad-vieira-1517a0203/"
+                ]
+            },
+            {
+                "@type": "WebSite",
+                "@id": "https://www.fuemarket.com.br/#site",
+                "url": "https://www.fuemarket.com.br/",
+                "name": "FUE Marketing Digital",
+                "inLanguage": "pt-BR",
+                "publisher": { "@id": "https://www.fuemarket.com.br/#fue" }
+            }
         ]
     }
     </script>
@@ -58,15 +85,15 @@
 <body>
     <header>
         <div class="header-container">
-            <a href="index.html" class="header-logo">
+            <a href="/" class="header-logo">
                 <img src="elementos/img/marca/logo.webp" alt="FUE Marketing Digital Logo">
             </a>
             <button class="mobile-menu-toggle" aria-label="Abrir menu">&#9776;</button>
             <nav class="menu">
                 <ul class="menu-list">
                     <li><a href="#home">Início</a></li>
-                    <li><a href="servicos.html">Serviços</a></li>
-                    <li><a href="sobre.html">Sobre</a></li>
+                    <li><a href="servicos">Serviços</a></li>
+                    <li><a href="sobre">Sobre</a></li>
                     <li><a href="#case-section-label">Case</a></li>
                     <li><a href="#contact">Contato</a></li>
                     <li class="menu-social-divider"></li>
@@ -136,7 +163,7 @@
     </section>
 
     <section id="servicos">
-        <a href="sobre.html" class="btn-orcamento">Faça seu orçamento</a>
+        <a href="sobre" class="btn-orcamento">Faça seu orçamento</a>
         <div class="servicos-info">
             <div class="servico-item">
                 <img src="elementos/img/marca/SEO.webp" alt="SEO e conteúdos para Blog">
@@ -207,8 +234,9 @@
         <div id="cases-data" hidden>
 
             <article class="case-data"
-                data-phone-back="elementos/img/portfolio/mock_369_2.png"
+                data-phone-back="elementos/img/portfolio/mock_369_site.png"
                 data-phone-front="elementos/img/portfolio/mock_369_1.png"
+                data-back-type="notebook"
                 data-stat1-val="+60%"   data-stat1-lbl="ALCANCE"
                 data-stat2-val="+40%"   data-stat2-lbl="ENGAJAMENTO"
                 data-name="369 assessoria"
@@ -393,23 +421,23 @@
                     <defs>
                         <path id="fcp" d="M 250,540 A 250,270 0 0 1 0,270 A 250,270 0 0 1 250,0 A 250,270 0 0 1 500,270 A 250,270 0 0 1 250,540"/>
                     </defs>
-                    <a href="servicos.html" class="fcs-link"><text><textPath href="#fcp" startOffset="50%"     text-anchor="middle">Social Media</textPath></text></a>
-                    <a href="servicos.html" class="fcs-link"><text><textPath href="#fcp" startOffset="58.33%"  text-anchor="middle">SEO</textPath></text></a>
-                    <a href="servicos.html" class="fcs-link"><text><textPath href="#fcp" startOffset="68.06%" text-anchor="middle">Identidade Visual</textPath></text></a>
-                    <a href="servicos.html" class="fcs-link"><text><textPath href="#fcp" startOffset="77.78%" text-anchor="middle">Produção de Vídeos</textPath></text></a>
-                    <a href="servicos.html" class="fcs-link"><text><textPath href="#fcp" startOffset="22.22%" text-anchor="middle">Gestão de Redes</textPath></text></a>
-                    <a href="servicos.html" class="fcs-link"><text><textPath href="#fcp" startOffset="31.94%" text-anchor="middle">Marketing de Conteúdo</textPath></text></a>
-                    <a href="servicos.html" class="fcs-link"><text><textPath href="#fcp" startOffset="41.67%" text-anchor="middle">Estratégia Digital</textPath></text></a>
+                    <a href="servicos" class="fcs-link"><text><textPath href="#fcp" startOffset="50%"     text-anchor="middle">Social Media</textPath></text></a>
+                    <a href="servicos" class="fcs-link"><text><textPath href="#fcp" startOffset="58.33%"  text-anchor="middle">SEO</textPath></text></a>
+                    <a href="servicos" class="fcs-link"><text><textPath href="#fcp" startOffset="68.06%" text-anchor="middle">Identidade Visual</textPath></text></a>
+                    <a href="servicos" class="fcs-link"><text><textPath href="#fcp" startOffset="77.78%" text-anchor="middle">Produção de Vídeos</textPath></text></a>
+                    <a href="servicos" class="fcs-link"><text><textPath href="#fcp" startOffset="22.22%" text-anchor="middle">Gestão de Redes</textPath></text></a>
+                    <a href="servicos" class="fcs-link"><text><textPath href="#fcp" startOffset="31.94%" text-anchor="middle">Marketing de Conteúdo</textPath></text></a>
+                    <a href="servicos" class="fcs-link"><text><textPath href="#fcp" startOffset="41.67%" text-anchor="middle">Estratégia Digital</textPath></text></a>
                 </svg>
                 <!-- Fallback linear — mobile -->
                 <div class="footer-services-mobile">
-                    <a href="servicos.html">Social Media</a>
-                    <a href="servicos.html">SEO</a>
-                    <a href="servicos.html">Identidade Visual</a>
-                    <a href="servicos.html">Produção de Vídeos</a>
-                    <a href="servicos.html">Gestão de Redes</a>
-                    <a href="servicos.html">Marketing de Conteúdo</a>
-                    <a href="servicos.html">Estratégia Digital</a>
+                    <a href="servicos">Social Media</a>
+                    <a href="servicos">SEO</a>
+                    <a href="servicos">Identidade Visual</a>
+                    <a href="servicos">Produção de Vídeos</a>
+                    <a href="servicos">Gestão de Redes</a>
+                    <a href="servicos">Marketing de Conteúdo</a>
+                    <a href="servicos">Estratégia Digital</a>
                 </div>
             </div>
         </footer>
