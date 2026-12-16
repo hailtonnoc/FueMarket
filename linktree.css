@@ -157,7 +157,7 @@ html, body {
 .lt-port-note { --x: 18.5;  --y: 104.6; --w: 245.5; }
 .lt-port-cel  { --x: 226.2; --y: 35.5; --w: 103; border-radius: calc(12 * var(--u)); }
 .lt-buy       { --x: 35;    --y: 79;   --w: 324.3; height: auto; overflow: visible; }
-.lt-fone      { --x: 74.2;  --y: 31.7; --w: 215.9; height: auto; overflow: visible; transform: rotate(-4.1deg); }
+.lt-fone      { --x: 62;    --y: 20;   --w: 246;   height: auto; }
 
 /* ---------- números ---------- */
 .lt-stats {
@@ -254,11 +254,11 @@ html, body {
 .lt-fone { animation: lt-trim 6.2s linear infinite; transform-origin: 45% 45%; }
 @keyframes lt-trim {
     0%, 33%, 100% { rotate: 0deg; }
-    1.5%  { rotate: 14deg; }  3%  { rotate: -14deg; } 4.5%  { rotate: 14deg; } 6%  { rotate: -14deg; } 7.5%  { rotate: 0deg; }
+    1.5%  { rotate: 5deg; }  3%  { rotate: -5deg; } 4.5%  { rotate: 5deg; } 6%  { rotate: -5deg; } 7.5%  { rotate: 0deg; }
     11%   { rotate: 0deg; }
-    12.5% { rotate: 14deg; } 14%  { rotate: -14deg; } 15.5% { rotate: 14deg; } 17% { rotate: -14deg; } 18.5% { rotate: 0deg; }
+    12.5% { rotate: 5deg; } 14%  { rotate: -5deg; } 15.5% { rotate: 5deg; } 17% { rotate: -5deg; } 18.5% { rotate: 0deg; }
     22%   { rotate: 0deg; }
-    23.5% { rotate: 14deg; } 25%  { rotate: -14deg; } 26.5% { rotate: 14deg; } 28% { rotate: -14deg; } 29.5% { rotate: 0deg; }
+    23.5% { rotate: 5deg; } 25%  { rotate: -5deg; } 26.5% { rotate: 5deg; } 28% { rotate: -5deg; } 29.5% { rotate: 0deg; }
 }
 
 /* busca: cursor de digitação e piscar ao completar */
