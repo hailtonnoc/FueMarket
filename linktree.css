@@ -17,7 +17,7 @@ html, body {
     color: var(--brown);
     font-family: 'Libre Franklin', 'Inter', sans-serif;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 .lt-page {
@@ -283,29 +283,49 @@ html, body {
 .lt-rabisco { --x: 70; --y: 6; --w: 230; height: calc(220 * var(--u)); }
 
 /* =========================================================
-   Tela horizontal: logo e mensagem à esquerda, busca e blocos à direita,
-   planeta preto colado na borda direita. Mesmas coordenadas do Canva,
-   só deslocadas em dois grupos; a página ocupa a largura toda.
+   Tela horizontal: tudo numa tela só, sem rolar.
+   Esquerda: arte, logo, mensagem, números e dúvidas. Direita: busca e blocos.
+   Pincel colado na borda esquerda e planeta na direita; o miolo centraliza.
    ========================================================= */
 @media (orientation: landscape) and (min-width: 900px) {
     .lt { container-type: inline-size; }
-    .lt-page, .lt-fim { --pw: 100cqw; --u0: calc(var(--pw) / 2200); --u: var(--u0); }
-    .lt-page { height: calc(1230 * var(--u)); }
-
-    /* esquerda: arte, logo e mensagem, um pouco maiores */
-    .lt-page > :is(.lt-pincel, .lt-art, .lt-h1, .lt-logo, .lt-lead, .lt-tagline, .lt-x-top, .lt-x-bottom) {
-        --u: calc(var(--u0) * 1.15);
+    .lt-page, .lt-fim {
+        --pw: 100cqw;
+        --u0: min(calc(100cqw / 2200), calc((100svh - 8px) / 960));
+        --u: var(--u0);
+        --ox: calc((100cqw - 2200 * var(--u0)) / 2);
     }
-    .lt-x-bottom { --w: 450; }
+    .lt-page { width: 100%; height: calc(960 * var(--u)); }
+    .lt-page > * { left: calc(var(--ox) + var(--x) * var(--u)); }
+    .lt-page > :is(.lt-pincel, .lt-art) { left: 0; }
+    .lt-page > .lt-circle { left: auto; right: 0; }
 
-    /* direita: busca, blocos e números */
-    .lt-page > :is(.lt-search, .lt-bg, .lt-card, .lt-stats) {
-        left: calc((var(--x) + 1080) * var(--u));
-        top: calc((var(--y) - 700) * var(--u));
+    /* esquerda: logo menor e a mensagem logo abaixo dela */
+    .lt-logo { --x: 490; --y: 70; --w: 330; }
+    .lt-lead { --y: 360; }
+    .lt-tagline { --y: 459; }
+    .lt-x-bottom { --x: 20; --y: 900; --w: 360; }
+    .lt-page > .lt-stats { --x: 394; --y: 600; --w: 660; }
+
+    /* direita: busca e blocos 15% menores, centrados na altura */
+    .lt-page > :is(.lt-search, .lt-bg, .lt-card) {
+        --u: calc(var(--u0) * .85);
+        left: calc(var(--ox) + (var(--x) + 1300) * var(--u));
+        top: calc((var(--y) - 698) * var(--u));
     }
 
-    .lt-fim { padding-top: calc(20 * var(--u)); }
-    .lt-duvidas dl { max-width: 720px; margin-inline: auto; }
+    /* dúvidas e identificação fecham a coluna da esquerda */
+    .lt-fim {
+        position: absolute;
+        left: calc(var(--ox) + 394 * var(--u));
+        top: calc(700 * var(--u));
+        width: calc(660 * var(--u));
+        padding: 0;
+    }
+    .lt-duvidas summary { height: calc(72 * var(--u)); padding: 0 calc(44 * var(--u)); font-size: calc(26 * var(--u)); }
+    .lt-nap, .lt-links { white-space: nowrap; }
+    .lt-nap { margin-top: calc(24 * var(--u)); }
+    .lt-links { margin-top: calc(6 * var(--u)); }
 }
 
 /* =========================================================
