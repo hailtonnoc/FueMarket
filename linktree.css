@@ -90,9 +90,9 @@ html, body {
     font-size: calc(32.1 * var(--u));
     line-height: 1.4;
 }
-.lt-lead { --y: 426; font-weight: 300; color: #000; }
+.lt-lead { --y: 465; font-weight: 300; color: #000; }
 .lt-lead b { font-weight: 700; color: var(--brown); }
-.lt-tagline { --y: 525; color: var(--orange); }
+.lt-tagline { --y: 564; color: var(--orange); }
 .lt-tagline b { font-weight: 700; }
 
 /* ---------- busca ---------- */
@@ -156,6 +156,11 @@ html, body {
 .lt-rabisco   { --x: 85.3;  --y: 29.6; --w: 199.5; }
 .lt-port-note { --x: 18.5;  --y: 104.6; --w: 245.5; }
 .lt-port-cel  { --x: 226.2; --y: 35.5; --w: 103; border-radius: calc(12 * var(--u)); }
+/* portfólio em stop-motion: troca de cliente no compasso do rabisco, cada vez num ângulo */
+.lt-port-note, .lt-port-cel { transform: rotate(var(--giro, 0deg)) scale(var(--pop, 1)); }
+.lt-card-port.is-pop :is(.lt-port-note, .lt-port-cel) { --pop: 1.06; }
+.lt-card-port[data-par="cc"] .lt-port-note { --x: 66; --y: 50; --w: 103; border-radius: calc(12 * var(--u)); }
+.lt-card-port[data-par="cc"] .lt-port-cel  { --x: 196; --y: 32; }
 .lt-buy       { --x: 35;    --y: 79;   --w: 324.3; height: auto; overflow: visible; }
 .lt-fone      { --x: 62;    --y: 20;   --w: 246;   height: auto; }
 
@@ -302,8 +307,8 @@ html, body {
 
     /* esquerda: logo menor e a mensagem logo abaixo dela */
     .lt-logo { --x: 490; --y: 70; --w: 330; }
-    .lt-lead { --y: 360; }
-    .lt-tagline { --y: 459; }
+    .lt-lead { --y: 388; }
+    .lt-tagline { --y: 487; }
     .lt-x-bottom { --x: 20; --y: 900; --w: 360; }
     .lt-page > .lt-stats { --x: 394; --y: 600; --w: 660; }
 

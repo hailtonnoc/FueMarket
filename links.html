@@ -198,13 +198,41 @@
     <script src="linktree.js" defer></script>
     <script type="module">
         import { createScribble } from './rabisco.js';
+
+        // portfólio: a cada 12 batidas do rabisco entra outro cliente (a cada 3 quando a busca acende o portfólio)
+        const port = document.querySelector('.lt-card-port');
+        const [nota, cel] = port.querySelectorAll('img');
+        const M = 'elementos/img/portfolio/mock_';
+        const PARES = [['nb', 'AWFD_2', 'AWFD_1'], ['cc', 'OURO_1', 'OURO_2'], ['nb', '369_site', '369_1'], ['cc', 'SNACK_1', 'SNACK_2']];
+        // os outros clientes baixam depois que a página carregou, sem disputar com o que aparece primeiro
+        const fotos = {};
+        const baixa = () => PARES.flatMap(p => p.slice(1)).forEach(n => { (fotos[n] = new Image()).src = M + n + '.png'; });
+        document.readyState === 'complete' ? baixa() : addEventListener('load', baixa, { once: true });
+        const pronta = n => fotos[n] && fotos[n].complete && fotos[n].naturalWidth > 0;
+        let par = 0, conta = 0, proxima = 12, luz = '';
+        const giro = () => ((Math.random() * 2 - 1) * 5).toFixed(1) + 'deg';
+        function batida() {
+            port.classList.remove('is-pop');
+            if (++conta < proxima) return;
+            const seguinte = (par + 1) % PARES.length;
+            if (!pronta(PARES[seguinte][1]) || !pronta(PARES[seguinte][2])) return;
+            proxima = conta + (luz === 'port' ? 3 : 12);
+            par = seguinte;
+            const [tipo, a, b] = PARES[par];
+            port.dataset.par = tipo;
+            nota.src = M + a + '.png'; cel.src = M + b + '.png';
+            nota.style.setProperty('--giro', giro()); cel.style.setProperty('--giro', giro());
+            port.classList.add('is-pop');
+            window.__lt.cliente = b.split('_')[0];
+        }
+
         const el = document.querySelector('.lt-rabisco');
         const rabisco = el && createScribble(el, {
             color: '#ff6a1a', shadow: '#d9530d', highlight: '#ff9a5c', drawings: 9,
-            onSwap: (i, giro) => { (window.__lt ||= {}).rabisco = ((window.__lt.rabisco | 0) + 1); window.__lt.desenho = i; window.__lt.giro = giro; }
+            onSwap: (i, giro) => { (window.__lt ||= {}).rabisco = ((window.__lt.rabisco | 0) + 1); window.__lt.desenho = i; window.__lt.giro = giro; batida(); }
         });
-        // quando a busca pede o "mundo FUE", o novelo ferve mais rápido
-        document.addEventListener('lt:luz', e => rabisco && rabisco.velocidade(e.detail === 'mundo' ? 2.4 : 1));
+        // quando a busca pede o "mundo FUE", o novelo ferve mais rápido; pedindo o portfólio, os clientes passam rápido
+        document.addEventListener('lt:luz', e => { luz = e.detail || ''; rabisco && rabisco.velocidade(luz === 'mundo' ? 2.4 : 1); });
     </script>
 </body>
 </html>
