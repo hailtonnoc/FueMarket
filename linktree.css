@@ -237,9 +237,9 @@ html, body {
 @property --d { syntax: '<number>'; inherits: false; initial-value: 0; }
 .lt-bg { --A: 14; animation: lt-disputa 4.4s ease-in-out infinite; }
 .lt-bg-mundo { height: calc((350.5 + var(--d) * var(--A)) * var(--u)); }
-.lt-bg-prop  { top: calc((1298 + var(--d) * var(--A)) * var(--u)); height: calc((424.6 - var(--d) * var(--A)) * var(--u)); }
+.lt-bg-prop  { --y: calc(1298 + var(--d) * var(--A)); height: calc((424.6 - var(--d) * var(--A)) * var(--u)); }
 .lt-bg-port  { height: calc((376.5 - var(--d) * var(--A)) * var(--u)); }
-.lt-bg-fale  { top: calc((1374 - var(--d) * var(--A)) * var(--u)); height: calc((368.1 + var(--d) * var(--A)) * var(--u)); }
+.lt-bg-fale  { --y: calc(1374 - var(--d) * var(--A)); height: calc((368.1 + var(--d) * var(--A)) * var(--u)); }
 @keyframes lt-disputa { 0%, 100% { --d: -1; } 50% { --d: 1; } }
 
 /* BUY: um "clique" a cada 5 s */
@@ -281,3 +281,55 @@ html, body {
 
 /* rabisco vivo */
 .lt-rabisco { --x: 70; --y: 6; --w: 230; height: calc(220 * var(--u)); }
+
+/* =========================================================
+   Tela horizontal: logo e mensagem à esquerda, busca e blocos à direita,
+   planeta preto colado na borda direita. Mesmas coordenadas do Canva,
+   só deslocadas em dois grupos; a página ocupa a largura toda.
+   ========================================================= */
+@media (orientation: landscape) and (min-width: 900px) {
+    .lt { container-type: inline-size; }
+    .lt-page, .lt-fim { --pw: 100cqw; --u0: calc(var(--pw) / 2200); --u: var(--u0); }
+    .lt-page { height: calc(1230 * var(--u)); }
+
+    /* esquerda: arte, logo e mensagem, um pouco maiores */
+    .lt-page > :is(.lt-pincel, .lt-art, .lt-h1, .lt-logo, .lt-lead, .lt-tagline, .lt-x-top, .lt-x-bottom) {
+        --u: calc(var(--u0) * 1.15);
+    }
+    .lt-x-bottom { --w: 450; }
+
+    /* direita: busca, blocos e números */
+    .lt-page > :is(.lt-search, .lt-bg, .lt-card, .lt-stats) {
+        left: calc((var(--x) + 1080) * var(--u));
+        top: calc((var(--y) - 700) * var(--u));
+    }
+
+    .lt-fim { padding-top: calc(20 * var(--u)); }
+    .lt-duvidas dl { max-width: 720px; margin-inline: auto; }
+}
+
+/* =========================================================
+   A busca acende a resposta: o bloco que responde fica aceso e faz o seu gesto;
+   os outros se apagam enquanto a busca pisca
+   ========================================================= */
+.lt-bg, .lt-card { transition: opacity .5s ease, filter .5s ease; }
+.lt-page[data-luz="mundo"] :is(.lt-bg, .lt-card):not(.lt-bg-mundo, .lt-card-mundo),
+.lt-page[data-luz="port"]  :is(.lt-bg, .lt-card):not(.lt-bg-port, .lt-card-port),
+.lt-page[data-luz="prop"]  :is(.lt-bg, .lt-card):not(.lt-bg-prop, .lt-card-prop),
+.lt-page[data-luz="fale"]  :is(.lt-bg, .lt-card):not(.lt-bg-fale, .lt-card-fale) {
+    opacity: .5;
+    filter: saturate(.75);
+}
+
+/* portfólio: o notebook e o celular se erguem */
+.lt-port-note, .lt-port-cel { transition: translate .6s cubic-bezier(.34, 1.5, .64, 1), rotate .6s cubic-bezier(.34, 1.5, .64, 1); }
+.lt-page[data-luz="port"] .lt-port-note { translate: 0 calc(-8 * var(--u)); }
+.lt-page[data-luz="port"] .lt-port-cel { translate: 0 calc(-18 * var(--u)); rotate: 5deg; }
+
+/* proposta: o BUY clica de verdade, três vezes */
+.lt-page[data-luz="prop"] .lt-buy { animation: lt-clique-luz .9s ease-in-out 3; }
+@keyframes lt-clique-luz { 0%, 100% { scale: 1; } 40% { scale: .86; } 70% { scale: 1.08; } }
+
+/* fale comigo: o telefone toca sem pausa */
+.lt-page[data-luz="fale"] .lt-fone { animation: lt-trim-luz .5s linear infinite; }
+@keyframes lt-trim-luz { 0%, 50%, 100% { rotate: 0deg; } 12.5% { rotate: 8deg; } 37.5% { rotate: -8deg; } 62.5% { rotate: 8deg; } 87.5% { rotate: -8deg; } }

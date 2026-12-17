@@ -138,12 +138,12 @@
                 <div class="lt-rabisco" aria-hidden="true"></div>
                 <span class="lt-label">Nosso mundo FUE</span>
             </a>
-            <a class="lt-card lt-card-port" href="https://canva.link/n7o02p5wytfmhqp" target="_blank" rel="noopener" aria-label="Portfólio da FUE Marketing Digital">
+            <a class="lt-card lt-card-port" href="portfolio" aria-label="Portfólio da FUE Marketing Digital">
                 <img class="lt-port-note" src="elementos/img/portfolio/mock_AWFD_2.png" alt="" aria-hidden="true">
                 <img class="lt-port-cel" src="elementos/img/portfolio/mock_AWFD_1.png" alt="" aria-hidden="true">
                 <span class="lt-label">Portfólio</span>
             </a>
-            <a class="lt-card lt-card-prop" href="https://canva.link/6xajsi0ygafryof" target="_blank" rel="noopener" aria-label="Proposta de negócio da FUE Marketing Digital">
+            <a class="lt-card lt-card-prop" href="proposta" aria-label="Proposta de negócio da FUE Marketing Digital">
                 <svg class="lt-buy" viewBox="0 0 324 208" aria-hidden="true">
                     <g fill="none" stroke="#efefef" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" filter="url(#lt-traco)">
                         <path d="M22 30 C90 22 230 20 300 28 C306 60 304 110 298 140 C220 146 90 148 26 142 C18 110 18 62 22 30Z"/>
@@ -199,10 +199,12 @@
     <script type="module">
         import { createScribble } from './rabisco.js';
         const el = document.querySelector('.lt-rabisco');
-        if (el) createScribble(el, {
+        const rabisco = el && createScribble(el, {
             color: '#ff6a1a', shadow: '#d9530d', highlight: '#ff9a5c', drawings: 9,
-            onSwap: i => { (window.__lt ||= {}).rabisco = ((window.__lt.rabisco | 0) + 1); window.__lt.desenho = i; }
+            onSwap: (i, giro) => { (window.__lt ||= {}).rabisco = ((window.__lt.rabisco | 0) + 1); window.__lt.desenho = i; window.__lt.giro = giro; }
         });
+        // quando a busca pede o "mundo FUE", o novelo ferve mais rápido
+        document.addEventListener('lt:luz', e => rabisco && rabisco.velocidade(e.detail === 'mundo' ? 2.4 : 1));
     </script>
 </body>
 </html>

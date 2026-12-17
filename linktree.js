@@ -1,13 +1,26 @@
 // Nova index: busca digitada, foguete solto e rabisco vivo.
 // Estado mínimo exposto em window.__lt para teste automático.
 (() => {
-    const state = window.__lt = { busca: '', buscas: 0, foguete: null, rabisco: 0 };
+    const state = window.__lt = Object.assign(window.__lt || {}, { busca: '', buscas: 0, foguete: null, luz: '' });
 
     // ---------- busca digitada letra a letra ----------
     const BUSCAS = [
         'Marketing digital', 'Social media em SP', 'Gestão de redes sociais', 'Criação de conteúdo',
         'Identidade visual', 'Tráfego pago', 'Posicionamento de marca', 'Site institucional', 'Plano de marketing'
     ];
+    // cada busca acende o bloco que responde a ela
+    const RESPOSTA = {
+        'Marketing digital': 'mundo', 'Posicionamento de marca': 'mundo',
+        'Criação de conteúdo': 'port', 'Identidade visual': 'port', 'Site institucional': 'port',
+        'Tráfego pago': 'prop', 'Plano de marketing': 'prop',
+        'Social media em SP': 'fale', 'Gestão de redes sociais': 'fale'
+    };
+    const pagina = document.querySelector('.lt-page');
+    function acende(bloco) {
+        state.luz = bloco;
+        if (bloco) pagina.dataset.luz = bloco; else delete pagina.dataset.luz;
+        document.dispatchEvent(new CustomEvent('lt:luz', { detail: bloco }));
+    }
     const search = document.querySelector('.lt-search');
     const out = search && search.querySelector('.lt-s-text');
     const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -26,8 +39,10 @@
             }
             state.buscas++;
             search.classList.add('is-done');                         // lupa, texto e micro piscam 3 s
+            acende(RESPOSTA[palavra] || '');                          // e a resposta acende
             await wait(3000);
             search.classList.remove('is-done');
+            acende('');
             await wait(250);
         }
     }

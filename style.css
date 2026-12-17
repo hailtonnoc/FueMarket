@@ -1191,6 +1191,8 @@ button {
 }
 
 .links a {
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1198,6 +1200,34 @@ button {
     color: var(--verdeEscuro);
     transition: all 0.3s ease;
 }
+
+/* no ressalto do botão, o rabisco de giz se revela atrás do círculo,
+   aparecendo só em volta dele */
+.links a::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 30px;
+    width: 78px;
+    height: 78px;
+    translate: -50% -50%;
+    background: url("elementos/img/marca/rabisco.webp") center / contain no-repeat;
+    opacity: 0;
+    scale: .55;
+    transition: opacity .3s ease, scale .45s cubic-bezier(.34, 1.5, .64, 1);
+}
+
+.links a:hover::before {
+    opacity: 1;
+    scale: 1;
+}
+
+/* cada botão com o rabisco num ângulo próprio, para parecerem rabiscos diferentes */
+.links a:nth-child(1)::before { rotate: 18deg; }
+.links a:nth-child(2)::before { rotate: 128deg; }
+.links a:nth-child(3)::before { rotate: -64deg; transform: scaleX(-1); }
+.links a:nth-child(4)::before { rotate: 215deg; transform: scaleX(-1); }
 
 .links a:hover {
     transform: translateY(-8px);
@@ -1216,8 +1246,8 @@ button {
 }
 
 .links a:hover img {
-    background-color: var(--roxo);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    background-color: #fff;
+    box-shadow: none;
 }
 
 

@@ -115,7 +115,7 @@ export function createScribble(el, opts = {}) {
     el.appendChild(cv);
     const ctx = cv.getContext('2d');
 
-    let frames = [], offs = [], i = 0, timer = null, naTela = true, w = 0, h = 0, dpr = 1;
+    let frames = [], offs = [], i = 0, giro = 0, vel = 1, timer = null, naTela = true, w = 0, h = 0, dpr = 1;
     function gera() {
         dpr = Math.min(2, window.devicePixelRatio || 1);
         w = el.clientWidth; h = el.clientHeight;
@@ -133,21 +133,26 @@ export function createScribble(el, opts = {}) {
     function mostra() {
         if (!frames.length) return;
         const f = frames[i], o = offs[i];
+        // a cada troca o novelo gira em volta do próprio eixo num ângulo novo,
+        // então os mesmos desenhos nunca se repetem do mesmo jeito
+        giro = parado ? 0 : giro + (.35 + Math.random() * .3) * 2 * Math.PI;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, cv.width, cv.height);
-        ctx.setTransform(o.s, 0, 0, o.s, cv.width / 2 + o.dx * dpr, cv.height / 2 + o.dy * dpr);
+        ctx.translate(cv.width / 2 + o.dx * dpr, cv.height / 2 + o.dy * dpr);
+        ctx.rotate(giro);
+        ctx.scale(o.s, o.s);
         ctx.drawImage(f, -f.width / 2, -f.height / 2);
-        if (opts.onSwap) opts.onSwap(i);
+        if (opts.onSwap) opts.onSwap(i, giro);
     }
     function agenda() {
         clearTimeout(timer); timer = null;
         if (parado || !naTela || document.hidden || !frames.length) return;
-        timer = setTimeout(() => { i = (i + 1) % N; mostra(); agenda(); }, holds[i % holds.length]);
+        timer = setTimeout(() => { i = (i + 1) % N; mostra(); agenda(); }, holds[i % holds.length] / vel);
     }
     let rTimer;
     new ResizeObserver(() => { clearTimeout(rTimer); rTimer = setTimeout(() => { gera(); agenda(); }, 120); }).observe(el);
     new IntersectionObserver(e => { naTela = e[0].isIntersecting; agenda(); }).observe(el);
     document.addEventListener('visibilitychange', agenda);
     gera(); agenda();
-    return { regenerate: () => { gera(); agenda(); } };
+    return { regenerate: () => { gera(); agenda(); }, velocidade: v => { vel = v; agenda(); } };
 }
