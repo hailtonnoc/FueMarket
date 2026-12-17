@@ -283,15 +283,15 @@ html, body {
 .lt-rabisco { --x: 70; --y: 6; --w: 230; height: calc(220 * var(--u)); }
 
 /* =========================================================
-   Tela horizontal: tudo numa tela só, sem rolar.
+   Tela horizontal (computador, tablet ou celular deitados): largura toda.
    Esquerda: arte, logo, mensagem, números e dúvidas. Direita: busca e blocos.
    Pincel colado na borda esquerda e planeta na direita; o miolo centraliza.
    ========================================================= */
-@media (orientation: landscape) and (min-width: 900px) {
+@media (orientation: landscape) and (min-width: 560px) {
     .lt { container-type: inline-size; }
     .lt-page, .lt-fim {
         --pw: 100cqw;
-        --u0: min(calc(100cqw / 2200), calc((100svh - 8px) / 960));
+        --u0: calc(100cqw / 2200);   /* sempre a largura toda: sem faixas brancas dos lados */
         --u: var(--u0);
         --ox: calc((100cqw - 2200 * var(--u0)) / 2);
     }
