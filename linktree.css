@@ -328,6 +328,17 @@ html, body {
     .lt-links { margin-top: calc(6 * var(--u)); }
 }
 
+/* Tela de toque deitada e mais quadrada (tablet): a página preenche a altura e
+   o resto fica para o lado; um arrasto encaixa da mensagem nos blocos */
+@media (orientation: landscape) and (min-width: 560px) and (max-aspect-ratio: 8/5) and (pointer: coarse) {
+    .lt { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .lt::-webkit-scrollbar { display: none; }
+    .lt-page, .lt-fim { --u0: calc((100svh - 2px) / 960); --ox: 0px; }
+    .lt-page { width: calc(2200 * var(--u0)); }
+    .lt-pincel { scroll-snap-align: start; }
+    .lt-circle { scroll-snap-align: end; }
+}
+
 /* =========================================================
    A busca acende a resposta: o bloco que responde fica aceso e faz o seu gesto;
    os outros se apagam enquanto a busca pisca
