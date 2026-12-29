@@ -1908,3 +1908,21 @@ footer a:hover {
         font-size: 0.85rem;
     }
 }
+
+/* --- ícones em giz no lugar dos emojis: assumem a cor do texto ao redor --- */
+.ico {
+    display: inline-block;
+    width: 1.3em;
+    height: 1.3em;
+    vertical-align: -.3em;
+    background-color: currentColor;
+    -webkit-mask: center / contain no-repeat;
+            mask: center / contain no-repeat;
+}
+.ico-chat { -webkit-mask-image: url(elementos/img/icones/chat.png); mask-image: url(elementos/img/icones/chat.png); }
+.ico-estrela { -webkit-mask-image: url(elementos/img/icones/estrela.png); mask-image: url(elementos/img/icones/estrela.png); }
+.ico-globo { -webkit-mask-image: url(elementos/img/icones/globo.png); mask-image: url(elementos/img/icones/globo.png); }
+.ico-coracao { -webkit-mask-image: url(elementos/img/icones/coracao.png); mask-image: url(elementos/img/icones/coracao.png); }
+.ico-envelope { -webkit-mask-image: url(elementos/img/icones/envelope.png); mask-image: url(elementos/img/icones/envelope.png); }
+.ico-lupa { -webkit-mask-image: url(elementos/img/icones/lupa.png); mask-image: url(elementos/img/icones/lupa.png); }
+.ico-check { -webkit-mask-image: url(elementos/img/icones/check.png); mask-image: url(elementos/img/icones/check.png); }

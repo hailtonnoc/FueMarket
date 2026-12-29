@@ -109,13 +109,16 @@
 }
 
 .pacote-premium .pacote-btn {
-    border-color: var(--burned-yellow);
-    color: var(--burned-yellow);
+    border-color: #fff;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.35);
 }
 
 .pacote-premium .pacote-btn:hover {
-    background: var(--burned-yellow);
-    color: var(--dark-blue);
+    background: #fff;
+    color: #7a1e00;
+    text-shadow: none;
 }
 
 .pacote-header {
@@ -393,8 +396,12 @@
 }
 
 .srv-pillar-icon {
-    font-size: 2rem;
     margin-bottom: 12px;
+}
+
+.srv-pillar-icon img {
+    height: 72px;
+    width: auto;
 }
 
 .srv-pillar h3 {
@@ -894,3 +901,41 @@
 .pacote-preco-oculto {
     visibility: hidden;
 }
+
+/* ============================
+   Avaliações do Google — faixa que passa abaixo dos feedbacks
+   ============================ */
+.fb-google { margin-top: 56px; }
+.fb-google-nota {
+    display: flex; justify-content: center; align-items: center; gap: 10px;
+    margin-bottom: 22px;
+    color: #1c0a02; font-weight: 600; font-size: 1.05rem; text-decoration: none;
+}
+.fb-google-nota:hover { color: var(--primary-orange); }
+.fb-estrelas { color: var(--primary-orange); letter-spacing: 2px; }
+.fb-google-faixa {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.fb-google-trilho {
+    display: flex; gap: 20px; width: max-content;
+    margin: 0; padding: 10px 0 18px; list-style: none;
+    animation: fb-passa 38s linear infinite;
+}
+.fb-google-faixa:hover .fb-google-trilho { animation-play-state: paused; }
+@keyframes fb-passa { to { transform: translateX(calc(-50% - 10px)); } }
+.fb-google-card {
+    flex: none; width: 300px;
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 22px 24px;
+    background: #fff; border: 1px solid #f3e3d6; border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(28, 10, 2, .06);
+}
+.fb-google-card p { margin: 0; flex: 1; color: var(--dark-grey); line-height: 1.5; font-size: .98rem; }
+.fb-autor { color: #1c0a02; font-weight: 600; font-size: .9rem; }
+@media (max-width: 600px) {
+    .fb-google-card { width: 250px; padding: 18px 20px; }
+}
+
+.srv-cta-invite .ico { color: var(--primary-orange); }

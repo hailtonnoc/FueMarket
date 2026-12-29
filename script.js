@@ -519,6 +519,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function populateCase(data) {
         phoneBack.src        = data.phoneBack;
         phoneFront.src       = data.phoneFront;
+        phoneBack.alt        = (data.backType === 'notebook' ? 'Site da ' : 'Instagram da ') + data.name;
+        phoneFront.alt       = 'Instagram da ' + data.name;
         casePhones.classList.toggle('notebook-case', data.backType === 'notebook');
         statVal1.textContent = data.stat1Val;
         statLbl1.textContent = data.stat1Lbl;
@@ -530,7 +532,9 @@ document.addEventListener('DOMContentLoaded', () => {
         caseResultado.textContent = data.resultado;
         aumentoList.innerHTML   = data.aumentos.map(a => `<li>${a}</li>`).join('');
         caseDescricao.textContent = data.descricao;
-        caseLink.href = data.link;
+        const temPerfil = data.link && data.link !== '#';
+        caseLink.href = temPerfil ? data.link : '#';
+        caseLink.style.display = temPerfil ? '' : 'none';   // case sem perfil não mostra link morto
     }
 
     function playCaseAnim() {
@@ -708,3 +712,22 @@ document.addEventListener('DOMContentLoaded', () => {
         contactObserver.observe(contactSection);
     }
 })();
+
+// --- Pacotes (serviços): a mensagem do WhatsApp é montada a partir do próprio card,
+//     assim o que o cliente leu é o que ele envia, mesmo que o card mude ---
+document.querySelectorAll('.pacote-card').forEach(card => {
+    const btn = card.querySelector('.pacote-btn');
+    if (!btn) return;
+    const txt = el => el.textContent.replace(/\s+/g, ' ').trim();
+    const nome = txt(card.querySelector('.pacote-nome'));
+    const preco = card.querySelector('.pacote-preco:not(.pacote-preco-oculto)');
+    const pequeno = preco && preco.querySelector('small');
+    const valor = preco ? (pequeno ? txt(pequeno) + ' ' + txt(preco).slice(txt(pequeno).length).trim() : txt(preco)) : '';
+    const itens = [...card.querySelectorAll('.pacote-itens li')].map(li => {
+        const rotulo = txt(li.querySelector('span')), dado = txt(li.querySelector('strong'));
+        return '• ' + rotulo + (dado === '+' ? ' +' : ': ' + dado);
+    });
+    const texto = 'Olá! Tenho interesse no pacote *' + nome + '*' + (valor ? ' (' + valor + ')' : '') + ':\n'
+                + itens.join('\n') + '\nPode me passar mais informações?';
+    btn.href = btn.href.split('?')[0] + '?text=' + encodeURIComponent(texto);
+});

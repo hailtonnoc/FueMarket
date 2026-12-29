@@ -212,6 +212,21 @@ html, body {
 .lt-duvidas dd { margin: 2px 0 0; color: #6b5f52; }
 .lt-duvidas a { color: var(--orange); }
 
+/* convite para avaliar no Google, logo abaixo das dúvidas */
+.lt-avalie {
+    display: flex;
+    width: fit-content;
+    margin: calc(30 * var(--u)) auto 0;
+    align-items: center;
+    gap: calc(10 * var(--u));
+    color: var(--orange);
+    font-size: max(13px, calc(28 * var(--u)));
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .25em;
+}
+.lt-avalie img { width: 1.35em; height: 1.35em; }
+
 .lt-nap, .lt-links {
     margin: calc(44 * var(--u)) 0 0;
     font-size: max(8px, calc(17 * var(--u)));
@@ -329,7 +344,8 @@ html, body {
     }
     .lt-duvidas summary { height: calc(72 * var(--u)); padding: 0 calc(44 * var(--u)); font-size: calc(26 * var(--u)); }
     .lt-nap, .lt-links { white-space: nowrap; }
-    .lt-nap { margin-top: calc(24 * var(--u)); }
+    .lt-avalie { margin-top: calc(18 * var(--u)); font-size: calc(24 * var(--u)); }
+    .lt-nap { margin-top: calc(16 * var(--u)); }
     .lt-links { margin-top: calc(6 * var(--u)); }
 }
 
