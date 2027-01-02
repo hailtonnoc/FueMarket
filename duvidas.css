@@ -1,0 +1,23 @@
+/* Página de dúvidas: texto alinhado à esquerda, uma coluna, na cor da marca */
+.faq { max-width: 760px; margin: 0 auto; padding: 32px 24px 24px; }
+.faq * { text-align: left; }
+.faq h1 {
+    left: 0; margin: 0 0 8px; padding: 0; opacity: 1;
+    text-align: center; font-size: clamp(2rem, 6vw, 2.8rem); font-style: normal; font-weight: 700; line-height: 1.2;
+    color: #BD5902;
+}
+.faq-grupo { margin-top: 40px; }
+.faq-grupo h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; font-size: 1.35rem; font-weight: 700; }
+.faq-grupo h2::after { content: ''; flex: 1; height: 2px; background: var(--primary-orange); }
+.faq-item { padding: 18px 0; border-bottom: 1px solid rgba(112, 60, 22, .14); }
+.faq-item:last-child { border-bottom: 0; }
+.faq-item h3 { font-size: 1.08rem; font-weight: 700; color: var(--black); line-height: 1.4; margin-bottom: 6px; }
+.faq-item p { font-size: 1rem; line-height: 1.7; }
+.faq-item a { color: #BD5902; font-weight: 700; }
+.faq-fim { margin-top: 32px; display: flex; justify-content: center; }
+.faq-wpp {
+    padding: 14px 32px; border-radius: 8px; text-decoration: none;
+    background: #25D366; color: var(--white); font-size: 1.05rem; font-weight: 700;
+    transition: transform .25s ease, box-shadow .25s ease, background-color .25s ease;
+}
+.faq-wpp:hover { background: #1fb855; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37, 211, 102, .35); }

@@ -1256,7 +1256,7 @@ footer {
     color: var(--white);
     text-align: center;
     padding: 0;
-    padding-bottom: 60px;
+    padding-bottom: 80px;
     margin-top: 50px;
     position: relative;
     overflow: hidden;
@@ -1926,3 +1926,6 @@ footer a:hover {
 .ico-envelope { -webkit-mask-image: url(elementos/img/icones/envelope.png); mask-image: url(elementos/img/icones/envelope.png); }
 .ico-lupa { -webkit-mask-image: url(elementos/img/icones/lupa.png); mask-image: url(elementos/img/icones/lupa.png); }
 .ico-check { -webkit-mask-image: url(elementos/img/icones/check.png); mask-image: url(elementos/img/icones/check.png); }
+
+/* quem chega por /#cases vê o título abaixo do cabeçalho fixo */
+#cases { scroll-margin-top: 50px; }

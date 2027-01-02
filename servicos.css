@@ -939,3 +939,7 @@
 }
 
 .srv-cta-invite .ico { color: var(--primary-orange); }
+
+/* atalho para as dúvidas, abaixo dos pacotes */
+#srv-intro p.srv-duvidas { margin: 0 0 40px; font-size: 1rem; }
+.srv-duvidas a { color: #BD5902; font-weight: 700; }
