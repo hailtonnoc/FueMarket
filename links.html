@@ -204,10 +204,11 @@
         const port = document.querySelector('.lt-card-port');
         const [nota, cel] = port.querySelectorAll('img');
         const M = 'elementos/img/portfolio/mock_';
-        const PARES = [['nb', 'AWFD_2', 'AWFD_1'], ['cc', 'OURO_1', 'OURO_2'], ['nb', '369_site', '369_1'], ['cc', 'SNACK_1', 'SNACK_2']];
+        const PARES = [['nb', 'AWFD_2.png', 'AWFD_1.png'], ['cc', 'ZEUS_1.webp', 'ZEUS_2.webp'], ['ct', 'GATU_2.webp', 'GATU_1.webp'], ['cc', 'OURO_1.png', 'OURO_2.png'],
+                       ['nb', '369_site.png', '369_1.png'], ['cc', 'MANJ_1.webp', 'MANJ_2.webp'], ['cc', 'SNACK_1.png', 'SNACK_2.png']];
         // os outros clientes baixam depois que a página carregou, sem disputar com o que aparece primeiro
         const fotos = {};
-        const baixa = () => PARES.flatMap(p => p.slice(1)).forEach(n => { (fotos[n] = new Image()).src = M + n + '.png'; });
+        const baixa = () => PARES.flatMap(p => p.slice(1)).forEach(n => { (fotos[n] = new Image()).src = M + n; });
         document.readyState === 'complete' ? baixa() : addEventListener('load', baixa, { once: true });
         const pronta = n => fotos[n] && fotos[n].complete && fotos[n].naturalWidth > 0;
         let par = 0, conta = 0, proxima = 12, luz = '';
@@ -221,7 +222,7 @@
             par = seguinte;
             const [tipo, a, b] = PARES[par];
             port.dataset.par = tipo;
-            nota.src = M + a + '.png'; cel.src = M + b + '.png';
+            nota.src = M + a; cel.src = M + b;
             nota.style.setProperty('--giro', giro()); cel.style.setProperty('--giro', giro());
             port.classList.add('is-pop');
             window.__lt.cliente = b.split('_')[0];

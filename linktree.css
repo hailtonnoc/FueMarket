@@ -161,6 +161,9 @@ html, body {
 .lt-card-port.is-pop :is(.lt-port-note, .lt-port-cel) { --pop: 1.06; }
 .lt-card-port[data-par="cc"] .lt-port-note { --x: 66; --y: 50; --w: 103; border-radius: calc(12 * var(--u)); }
 .lt-card-port[data-par="cc"] .lt-port-cel  { --x: 196; --y: 32; }
+/* cartão de visita: duas faces deitadas */
+.lt-card-port[data-par="ct"] .lt-port-note { --x: 34; --y: 52; --w: 215; border-radius: calc(9 * var(--u)); }
+.lt-card-port[data-par="ct"] .lt-port-cel  { --x: 121; --y: 141; --w: 215; border-radius: calc(9 * var(--u)); }
 .lt-buy       { --x: 35;    --y: 79;   --w: 324.3; height: auto; overflow: visible; }
 .lt-fone      { --x: 62;    --y: 20;   --w: 246;   height: auto; }
 

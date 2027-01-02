@@ -489,7 +489,10 @@ document.addEventListener('DOMContentLoaded', () => {
         resultado:  el.dataset.resultado,
         aumentos:   Array.from(el.querySelectorAll('.case-data-aumentos li')).map(li => li.textContent),
         descricao:  el.dataset.descricao,
-        link:       el.dataset.link
+        link:       el.dataset.link,
+        altBack:    el.dataset.altBack,
+        altFront:   el.dataset.altFront,
+        aumentoTitulo: el.dataset.aumentoTitulo || 'Aumento de:'
     }));
 
     let currentCaseIndex = 0;
@@ -508,6 +511,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const trabalhoList   = document.querySelector('.case-trabalho-list');
     const caseResultado  = document.querySelector('.case-resultado');
     const aumentoList    = document.querySelector('.case-aumento-list');
+    const aumentoTitulo  = document.querySelector('.case-aumento-header .case-col-title');
     const caseDescricao  = document.querySelector('.case-descricao');
     const caseLink       = document.querySelector('.case-link');
     const statsCard      = document.querySelector('.case-stats-card');
@@ -519,9 +523,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function populateCase(data) {
         phoneBack.src        = data.phoneBack;
         phoneFront.src       = data.phoneFront;
-        phoneBack.alt        = (data.backType === 'notebook' ? 'Site da ' : 'Instagram da ') + data.name;
-        phoneFront.alt       = 'Instagram da ' + data.name;
+        phoneBack.alt        = data.altBack || (data.backType === 'notebook' ? 'Site da ' : 'Instagram da ') + data.name;
+        phoneFront.alt       = data.altFront || 'Instagram da ' + data.name;
         casePhones.classList.toggle('notebook-case', data.backType === 'notebook');
+        casePhones.classList.toggle('card-case', data.backType === 'card');
+        statsCard.style.display = data.stat1Val ? '' : 'none';         // sem número medido, sem placar
+        aumentoTitulo.textContent = data.aumentoTitulo;
         statVal1.textContent = data.stat1Val;
         statLbl1.textContent = data.stat1Lbl;
         statVal2.textContent = data.stat2Val;
